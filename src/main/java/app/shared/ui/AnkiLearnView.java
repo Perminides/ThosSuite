@@ -29,8 +29,8 @@ import app.shared.ui.components.SuiteSuggestionTextField;
 import app.shared.ui.components.map.LearnMap;
 
 /**
- * Die gemeinsame Oberfläche aller Anki-Sessions: Frage, Bild, Multiple Choice, Fortschritt,
- * Historie, Zurück-Knopf. Sechs Bestandteile, die jede Lernform hat.
+ * Die gemeinsame Oberfläche aller Anki-Sessions: Frage, Bild, Fortschritt, Historie, Zurück- und
+ * Absende-Knopf. Sechs Bestandteile, die jede Lernform hat.
  *
  * <p>Sie übersetzt Absicht in Anzeige: „stell eine Frage" wird hier zu „setze diesen Text ins
  * Fragefeld". Der Presenter im Feature sagt nur, <em>was</em> passieren soll.</p>
@@ -62,10 +62,10 @@ import app.shared.ui.components.map.LearnMap;
  * <p>Gebaut wird hier, nicht beim Skin: jeder Bestandteil bekommt sein Feld als
  * {@code Rectangle2D} übergeben und holt sich beim Skin nur, was ohne Schlüssel auskommt.</p>
  *
- * <p><b>Optionale Bestandteile</b> hängen an je einem Schalter — {@link #hasMcPane()} und
- * {@link #hasInputField()}. Beide folgen demselben Muster: {@code rebuild()} baut den Bestandteil
- * nur, wenn der Schalter wahr ist, und die Methoden, die ihn bedienen, tun bei einer Lernform ohne
- * ihn nichts. Eine Unterklasse muss dafür nichts überschreiben.</p>
+ * <p><b>Optionale Bestandteile</b> sind Antwortauswahl und Eingabefeld. Sie hängen an je einem
+ * Schalter: {@link #hasMcPane()} und {@link #hasInputField()}. Beide folgen demselben Muster:
+ * {@code rebuild()} baut den Bestandteil nur, wenn der Schalter wahr ist, und die Methoden, die ihn
+ * bedienen, tun bei einer Lernform ohne ihn nichts. Eine Unterklasse muss dafür nichts überschreiben.</p>
  */
 public abstract class AnkiLearnView {
 
@@ -140,19 +140,18 @@ public abstract class AnkiLearnView {
 		imageComponent = new SuiteImage(skin.learnComponentBounds(deckId, mapName, category, LearnComponent.IMAGE));
 
 		mcPane = null;
-		submitButton = null;
 		if (hasMcPane()) {
 			mcPane = new MultipleChoicePane(skin.learnComponentBounds(deckId, mapName, category, LearnComponent.MC),
 					skin.mcMetrics(deckId, mapName, category));
 			mcPane.addListener(callbacks.mcAnswerClicked());
-
-			submitButton = new SuiteIconButton(Skin.IconButtonType.SUBMIT,
-					skin.learnComponentBounds(deckId, mapName, category, LearnComponent.SUBMIT_BUTTON));
-			submitButton.onClick(callbacks.submitClicked());
-			// Sonst löst die Eingabetaste den zuletzt geklickten Knopf ein zweites Mal aus.
-			submitButton.setFocusTraversable(false);
-			submitButton.setInactive(true);
 		}
+
+		submitButton = new SuiteIconButton(Skin.IconButtonType.SUBMIT,
+				skin.learnComponentBounds(deckId, mapName, category, LearnComponent.SUBMIT_BUTTON));
+		submitButton.onClick(callbacks.submitClicked());
+		// Sonst löst die Eingabetaste den zuletzt geklickten Knopf ein zweites Mal aus.
+		submitButton.setFocusTraversable(false);
+		submitButton.setInactive(true);
 
 		backButton = new SuiteIconButton(Skin.IconButtonType.BACK,
 				skin.learnComponentBounds(deckId, mapName, category, LearnComponent.BACK_BUTTON));
@@ -223,10 +222,9 @@ public abstract class AnkiLearnView {
 			parts.add(collectChips);
 		}
 		parts.add(imageComponent);
-		if (mcPane != null) {
+		if (mcPane != null)
 			parts.add(mcPane);
-			parts.add(submitButton);
-		}
+		parts.add(submitButton);
 		parts.add(progressArea);
 		parts.add(cardHistoryArea);
 		parts.add(backButton);
@@ -345,14 +343,14 @@ public abstract class AnkiLearnView {
 	public void rejectMcClick(int id)                   { mcPane.rejectClick(id); }
 
 	/**
-	 * Der Absende-Knopf steht immer da und ist nur bei einer Frage mit mehreren richtigen Antworten
-	 * ansprechbar — er ist damit der erste Hinweis, dass gesammelt geantwortet wird.
+	 * Der Absende-Knopf steht bei jeder Lernform da. Ansprechbar ist er, sobald bei MC+ oder Collect
+	 * etwas ausgewählt ist, und in einer Warte-Pause, die er wie Enter quittiert.
 	 *
 	 * <p>Grau heißt hier wie bei den MC-Knöpfen nur „gerade gibt es nichts abzusenden"; abgeschaltet
 	 * wird der Knopf nie. Was ein Klick bedeutet, entscheidet der Presenter — in der Pause schaltet
 	 * er weiter, sonst sendet er ab oder läuft ins Leere.</p>
 	 */
-	public void setSubmitActive(boolean active) { if (submitButton != null) submitButton.setInactive(!active); }
+	public void setSubmitActive(boolean active) { submitButton.setInactive(!active); }
 	public void setBackActive(boolean active) { if (backButton != null) backButton.setDisable(!active); }
 
 	/** Leert die Antwortauswahl — wenn als Nächstes anders geantwortet wird und am Kartenende. */

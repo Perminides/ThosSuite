@@ -168,29 +168,29 @@ stören würde — dort ist das leere Wallpaper der gewollte Zustand.
 
 ### 3.5 Die Layout-Rechtecke
 
-77 Felder nach einem Muster:
+91 Felder nach einem Muster:
 
 ```
 <präfix> + Session + <Rolle>
 ```
 
 **Rollen:** `MapPanel`, `ImagePanel`, `TextInputPanel`, `McPanel`, `AnswerSlotsPanel`, `BackButton`,
-`QuestionPanel`, `ProgressPanel`, `HistoryPanel`, `ClockPanel`.
+`SubmitButton`, `QuestionPanel`, `ProgressPanel`, `HistoryPanel`, `ClockPanel`.
 
-**Präfixe:** `mc`, `fw`, `world`, `germany`, `hannover`, `region`, `es`, `it`, `en`, `us`, `cs`,
+**Präfixe:** `mc`, `fw`, `world`, `flag`, `germany`, `hannover`, `region`, `es`, `it`, `en`, `us`, `cs`,
 `be`, `ch`, `hs`, `oz`, `au`, `br`, `hr`.
 
 ---
 
 ## 4. Staffelung und Namensschemata
 
-**Rechtecke — zwei Stufen:** erst `<mapName>`, sonst `<kategorie>`.
+**Rechtecke — drei Stufen:** erst `<deckId>`, dann `<mapName>`, sonst `<kategorie>`.
 
 Die Kategorie ist `anki` oder `region`. Da es **kein einziges Feld mit Präfix `anki`** gibt, läuft
-die zweite Stufe für alle Anki-Decks systematisch ins Leere — dort muss jedes Rechteck unter seinem
-eigenen Namen stehen.
+die letzte Stufe für alle Anki-Decks systematisch ins Leere — dort muss jedes Rechteck unter seinem
+eigenen Deck- oder Kartennamen stehen.
 
-**Hannover ist der Sonderfall:** seine acht Rechtecke fallen auf die der Welt-Karte zurück, und zwar
+**Hannover ist der Sonderfall:** seine neun Rechtecke fallen auf die der Welt-Karte zurück, und zwar
 nicht über die Staffelung, sondern über den Vorgaben-Durchlauf in `buildCss`.
 
 **Wallpaper — drei Stufen:** `<mapName>`, dann `<kategorie>`, dann `emptyWallpaperName`.
@@ -289,5 +289,5 @@ weh tun.
 | `disabledButtonBgColor` | Nirgends gelesen. Einziges Vorkommen im ganzen Quellbaum ist die Deklaration. |
 | `stageBorderColor` | Nur in einem auskommentierten Block. |
 | `menuDisabledForeground` | Wird im Vorgaben-Durchlauf aus zwei Farben gemischt — und danach nie gelesen. Die ausgegrauten Menüeinträge bekommen im CSS `textColor`; grau **aussehen** tun sie, weil JavaFX auf deaktivierten Knoten zusätzlich selbst entsättigt. Genau deshalb bringt es dort auch nichts, eine Farbe zu setzen. |
-| `skipButtonIcon`, `playButtonIcon`, `cancelButtonIcon` | In jeder properties-Datei gesetzt, die Dateien fehlen im Symbol-Ordner, und keine Rolle außer `BACK` wird gebaut. |
-| `hannoverSession*` (acht Rechtecke) | Deklariert, in keiner Datei gesetzt; leben ausschließlich vom Rückfall auf die Welt-Karte. |
+| `skipButtonIcon`, `playButtonIcon`, `cancelButtonIcon` | In jeder properties-Datei gesetzt, die Dateien fehlen im Symbol-Ordner, und keine Rolle außer `BACK` und `SUBMIT` wird gebaut. |
+| `hannoverSession*` (neun Rechtecke) | Deklariert, in keiner Datei gesetzt; leben ausschließlich vom Rückfall auf die Welt-Karte. |

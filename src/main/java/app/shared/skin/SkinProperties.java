@@ -206,6 +206,7 @@ public abstract class SkinProperties {
 	protected Rectangle2D fwSessionProgressPanel;
 	protected Rectangle2D fwSessionHistoryPanel;
 	protected Rectangle2D fwSessionBackButton;
+	protected Rectangle2D fwSessionSubmitButton;
 	protected Rectangle2D mcSessionQuestionPanel;
 	protected Rectangle2D mcSessionImagePanel;
 	protected Rectangle2D mcSessionMcPanel;
