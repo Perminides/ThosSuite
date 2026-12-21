@@ -173,7 +173,7 @@ public class SeasonRepository {
      * Setzt regular=1 auf der season_to_person-Zeile (Match über
      * season_id, person_id, credit_id). Trifft keine Zeile: FailFast — die
      * Invariante "regulär ⊆ aggregiert" ist verletzt. Begründung und
-     * Diagnose siehe TmdbSeriesImporter, Abschnitt "Season Regulars".
+     * Diagnose siehe SeriesImporter, Abschnitt "Season Regulars".
      */
     public void markRegularCast(CastJSON cast, int seasonId, Connection conn) {
         flipRegular(seasonId, cast.id, cast.getCredit_id(), conn);
@@ -183,7 +183,10 @@ public class SeasonRepository {
      * Setzt regular=1 auf der season_to_person-Zeile (Match über
      * season_id, person_id, credit_id). Trifft keine Zeile: FailFast — die
      * Invariante "regulär ⊆ aggregiert" ist verletzt. Begründung und
-     * Diagnose siehe TmdbSeriesImporter, Abschnitt "Season Regulars".
+     * Diagnose siehe SeriesImporter, Abschnitt "Season Regulars".
+     *
+     * <p>Crew mit einem Job auf der Blacklist hat keine Zeile — die sortiert der
+     * Aufrufer vorher aus.</p>
      */
     public void markRegularCrew(CrewJSON crew, int seasonId, Connection conn) {
         flipRegular(seasonId, crew.id, crew.getCredit_id(), conn);

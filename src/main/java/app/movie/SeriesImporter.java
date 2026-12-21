@@ -87,6 +87,13 @@ import app.shared.ui.TextPromptDialog;
  * Staffel 7 (22 Episoden, akribisch gepflegte Fan-Daten) und einer Miniserie —
  * in beide Richtungen keine Abweichung.
  *
+ * <p><b>Der Crew-Filter steht dazwischen:</b> Die Invariante gilt für die Daten
+ * von TMDB, nicht für {@code season_to_person}. Aggregierte Crew mit einem Job
+ * auf der Blacklist wird nicht eingefügt; ein Crew-Regular mit so einem Job hat
+ * also keine Zeile und wird beim Flippen übersprungen. Für die Tabelle gilt
+ * damit: jeder Regular, den der Filter durchlässt, steht darin. Beim Cast gibt es
+ * keinen Filter, dort gilt die Invariante unverändert.
+ *
  * <p><b>Warum wir flippen statt einfügen:</b> Weil {@code season_to_person}
  * bereits alle aggregierten Credits enthält und die Regulars eine Teilmenge
  * davon sind, müssen wir nichts Neues einfügen — es genügt, die bereits
@@ -98,7 +105,7 @@ import app.shared.ui.TextPromptDialog;
  * <p><b>FailFast:</b> Findet der Flip keine Zeile, ist die Invariante verletzt
  * (ein regulärer Credit, der nicht in aggregated steht). Das darf nach unserer
  * Prüfung nicht vorkommen; tritt es doch auf, wirft
- * {@code TmdbSeasonRepository.markRegularCast/markRegularCrew} eine
+ * {@code SeasonRepository.markRegularCast/markRegularCrew} eine
  * RuntimeException statt eines stillen Inserts. Der umschließende
  * Transaktions-Rollback verwirft dann die ganze Season. Zur Diagnose eines
  * solchen Falls dient die Wegwerfklasse {@code AggregatedCreditsProbe}
@@ -380,7 +387,7 @@ public class SeriesImporter {
                         season.name);
                 // Regular-Credits holen und flippen.
                 // aggregated == Episoden-Credits ∪ reguläre Season-Credits, also sind
-                // alle Regulars bereits in season_to_person — wir markieren nur.
+                // alle nicht gesperrten Regulars bereits in season_to_person — wir markieren nur.
                 // Findet markRegular* keine Zeile, ist die Invariante verletzt → FailFast.
                 // Details: Klassen-Javadoc dieser Klasse, Abschnitt "Season Regulars".
                 CreditListJSON regularCredits =
@@ -388,7 +395,8 @@ public class SeriesImporter {
                 for (CastJSON cast : regularCredits.cast)
                     seasonRepo.markRegularCast(cast, season.id, conn);
                 for (CrewJSON crew : regularCredits.crew)
-                    seasonRepo.markRegularCrew(crew, season.id, conn);
+                    if (!crewFilterRepo.isBlacklisted(crew.getJob()))   // gesperrte Jobs stehen nicht in season_to_person
+                        seasonRepo.markRegularCrew(crew, season.id, conn);
                 conn.commit();
                 Log.info(SeriesImporter.class, "Season importiert: " + season.name);
             } catch (Exception e) {
