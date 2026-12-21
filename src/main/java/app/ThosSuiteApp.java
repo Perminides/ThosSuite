@@ -183,7 +183,7 @@ public class ThosSuiteApp extends Application {
 							// Das runLater verschiebt die Ausführung in den nächsten Frame,
 							// wo die Animation bereits beendet ist.
 							Platform.runLater(() -> {
-								controller.runPostTasks(); // Zeigt Startup-Dialoge (Fitbit, Alkohol)
+								controller.runPostTasks(); // Zeigt Startup-Dialoge (Aktivität, Alkohol)
 								primaryStage.setOpacity(1); // MainWindow wird NACH den Dialogen sichtbar
 								// Nochmal runLater für toFront - kommt dann garantiert nach allem
 							    Platform.runLater(() -> {

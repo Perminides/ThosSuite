@@ -301,7 +301,7 @@ public abstract class SkinProperties {
 	 */
 	protected Integer flagVerticalGapMC;
 
-	/** Innenabstand der Diagramm-Wurzel (Alkohol- und Fitbit-Statistik). CSS-Schreibweise, vier Werte. */
+	/** Innenabstand der Diagramm-Wurzel (Alkohol- und Aktivitäts-Statistik). CSS-Schreibweise, vier Werte. */
 	protected String chartRootPadding = "50px 50px 50px 50px";
 
 	/**

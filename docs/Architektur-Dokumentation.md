@@ -1,6 +1,6 @@
 # ThosSuite — Architektur (allgemein)
 
-**Stand:** 07.08.2026 — Fast Write hinzugefügt
+**Stand:** 21.12.2026 — Netzzugriff hinzugefügt
 
 **Charakter:** Das *immer mitzugebende* Fundament — was bei jeder Aufgabe gilt, egal welches
 Feature: Überblick, technische Basis, Paketstruktur, Orchestrierungs-Mechanik, Fundament.
@@ -39,6 +39,9 @@ Feature-Details-Dokument (Lern-Kern).
 - Import von Film-, Serien- und Episodenbewertungen aus dem TMDB-Account; ein gemeinsamer
   Viewer für alle drei Typen.
 
+**Quiz:**
+- Fragen aus gespielten Quiz-Sets vorlegen, Kartenvorschläge über die Claude-API.
+
 **Tagebuch & Nachrichten:**
 - Tagebuch mit Bild-Anhängen; Browsen und Durchsuchen über einen tag-basierten Viewer.
 - Signal- und WhatsApp-Nachrichten werden inkrementell beim Start in die Suite-DB importiert.
@@ -52,7 +55,7 @@ Feature-Details-Dokument (Lern-Kern).
 
 Alles liegt unter dem Wurzelpaket `app`. Darunter ist die Suite in **Sorten** von Paketen
 gegliedert (Details und Begründung im Regel-Dokument): die **Features** (`app.alc`, `app.diary`,
-`app.activity`, `app.learn`, `app.mattress`, `app.messaging`, `app.movie`, `app.weekday`), das
+`app.activity`, `app.learn`, `app.mattress`, `app.messaging`, `app.movie`, `app.quiz`, `app.weekday`), das
 **Fundament** (`app.shared`) und die **Orchestrierung** (`app.controller`). Daneben liegt `scripts`
 als eigenes Wurzelpaket — abtrennbare Einmal-Klassen, die nicht zur Suite gehören.
 `controller` darf auf jede Sprosse (außer shared.ui.component); **ein Feature greift nie ins Skin-Paket**. Diese Zusagen sind
@@ -64,7 +67,7 @@ Der Abhängigkeitsgraph der Pakete liegt separat als `docs/Paketabhängigkeiten.
 ### Framework & Tools
 - **JavaFX 25**, **Java 25 LTS**
 - **Jackson** für JSON-Parsing (GeoJSON, TMDB, Google Health)
-- **SQLite** für strukturierte Daten. Die Suite besitzt zwei eigene DBs (Suite-DB, Film-DB);
+- **SQLite** für strukturierte Daten. Die Suite besitzt drei eigene DBs (Suite-DB, Film-DB, Quiz-DB);
   beim Import wird zusätzlich lesend auf die fremden DBs von Signal und WhatsApp zugegriffen.
 - **ArchUnit + JUnit 5 + Surefire** — ausschließlich für die Architekturregeln, siehe unten. Es gibt
   keine Unit-Tests und keine Testbarkeit als Designziel.
@@ -77,7 +80,7 @@ ist eine Einzelfallentscheidung an der jeweiligen Stelle.
 
 ### Nebenläufigkeit
 Keine Threads; alles läuft auf dem JavaFX Application Thread. Ausnahmen: die
-Startup-Initialisierung (ein Hintergrund-Thread für Config, Logging und Font-Loading) mit
+Startup-Initialisierung (ein Hintergrund-Thread für Config, Logging, Font-Loading und `Http.init()`) mit
 Splash-Screen-Pattern, der Shutdown-Hook im `SingleInstanceGuard` und der `WaitDialog` in
 `shared.ui`: Er führt eine lange Arbeit (etwa einen API-Aufruf) in einem eigenen Thread aus, während
 ein modaler Dialog mit drehendem Kreis alles andere sperrt. Für den Aufrufer bleibt das synchron;
@@ -112,7 +115,7 @@ main() → launch()
       → getDataFolderFromArgs() oder showDirectoryChooser()
       → SingleInstanceGuard (suite.lock); alte .lck-Locks entfernen
       → Background-Thread:
-          → Config.init(), Log.initLog(), loadFonts()
+          → Config.init(), Log.initLog(), loadFonts(), Http.init() (nur online)
           → Platform.runLater():
               → initializeMainWindow() (opacity=0 gegen White-Flash)
               → new Controller(mainWindow)
@@ -134,18 +137,18 @@ Wochentagsberechnung, Matratzen-Erinnerung, Film-Cleanup, die inkrementellen
 Signal-/WhatsApp-Importe sowie das Verkleinern der Lern-Bilder.
 
 ### Datenbankzugriff & Connection-Management
-Die `DB`-Klasse (`app.shared`) verwaltet Connections zu **zwei** SQLite-Datenbanken — der
-Suite-DB und der separaten Film-DB. Für jede DB gibt es dasselbe Paar: eine Singleton-Connection
+Die `DB`-Klasse (`app.shared`) verwaltet Connections zu **drei** SQLite-Datenbanken — der
+Suite-DB, der Film-DB und der Quiz-DB. Für jede DB gibt es dasselbe Paar: eine Singleton-Connection
 zum normalen Lesen/Schreiben und eine transaktionale Connection pro Aufruf für Importe und
 Bulk-Writes.
 
-**Singleton (`getConnection()`, `getTmdbConnection()`) — AutoCommit true.** Für alle normalen
+**Singleton (`getConnection()`, `getTmdbConnection()`, `getQuizConnection()`) — AutoCommit true.** Für alle normalen
 Lese-/Schreibzugriffe. Bleibt die gesamte Laufzeit offen und wird **nie** von Consumern
 geschlossen — nur einmal beim Shutdown über `DB.closeConnection()` aus `ThosSuiteApp.stop()`.
 Lazy beim ersten Aufruf initialisiert.
 
-**Transaktional (`getNewConnection()`, `getNewTmdbConnection()`) — neue Connection ohne
-AutoCommit pro Aufruf.** Für Importe (Signal, WhatsApp) und performance-relevante Bulk-Writes
+**Transaktional (`getNewConnection()`, `getNewTmdbConnection()`, `getNewQuizConnection()`) — neue
+Connection ohne AutoCommit pro Aufruf.** Für Importe (Signal, WhatsApp) und performance-relevante Bulk-Writes
 (viele Spielstände einer Session). Bündelt viele Writes in einer Transaktion. Der Aufrufer
 schließt sie per try-with-resources und ist für `commit()`/`rollback()` verantwortlich.
 
@@ -161,6 +164,21 @@ try (PreparedStatement ps = conn.prepareStatement(sql);
     // ...
 }
 ```
+### Netzzugriff
+
+Alles läuft über `Http` (`app.shared`); kein Client baut sich einen eigenen `HttpClient`.
+
+- **Truststore:** `cacerts` plus `Windows-ROOT`, für die Firmen-CA hinter dem TLS-aufbrechenden
+  Proxy auf dem Dienst-Laptop. Dafür steht `jdk.crypto.mscapi` in der pom; jlink erkennt das Modul
+  nicht von selbst.
+- **Proxy:** Config-Eintrag `proxy` (`Host:Port`, leer = direkt). Auf dem Laptop px auf
+  `127.0.0.1:3128`, das sich mit der Windows-Anmeldung am Firmenproxy ausweist; die Suite
+  authentifiziert nie.
+- **Fehler:** `Http.init()` beim Start, FailFast bei kaputtem Truststore oder nicht erreichbarem px.
+  `send()` übersetzt nur „px weg“ in eine lesbare Meldung; Statuscodes wertet der Client aus.
+- **Offline:** Bei `offline=true` kein `init()`; PreTasks, Quiz-Vorschlag und TMDB-Zusatzimport
+  prüfen das Flag selbst.
+
 ### Externe Attachments
 
 Anhänge — Tagebuch-Bilder wie Nachrichten-Anhänge — liegen **außerhalb** des Suite-Ordners
@@ -209,7 +227,7 @@ Die Default-Getter (`get(key, default)`, `getInt(key, default)`) fragen bewusst 
 unveränderliche Menge — Tabellenwerte sind vorab angelegt und kennen keinen Default.
 
 **Bootstrap — streng linear.** `Config.init(folderPath)` baut zuerst den `ConfigFileSource`
-(Datei gelesen, computed Pfade da), leitet daraus die zwei DB-Pfade ab und reicht sie an
+(Datei gelesen, computed Pfade da), leitet daraus die drei DB-Pfade ab und reicht sie an
 `DB.init(...)`, erzeugt dann das `KeyValueRepository` und prüft zuletzt die Startup-Invariante.
 `DB` zieht seine Pfade **als Parameter** und hängt an niemandem — kein Rückaufruf in die Config,
 die Konstruktionsreihenfolge bleibt zyklenfrei.

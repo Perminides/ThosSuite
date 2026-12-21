@@ -67,7 +67,7 @@ import app.shared.Http;
  *
  * <p>Credentials liegen statisch in der Config: {@code healthClientId},
  * {@code healthClientSecret}, {@code healthRefreshToken}. Neu erteilt wird die Einwilligung mit
- * {@code scripts.fitbit.GoogleHealthConsent}.</p>
+ * {@code scripts.activity.GoogleHealthConsent}.</p>
  */
 public class ApiClient {
 
