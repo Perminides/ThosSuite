@@ -270,6 +270,8 @@
 						<addModule>javafx.graphics</addModule>
 						<addModule>java.sql</addModule>
 						<addModule>java.net.http</addModule>
+						<addModule>jdk.crypto.mscapi</addModule> <!-- Windows-ROOT für
+						die Firmen-CA hinter dem TLS-aufbrechenden Proxy (app.shared.Http). -->
 						<addModule>jdk.localedata</addModule> <!-- Vollständige
 						Locale-Daten. Ohne dieses Modul verwendet Java minimale
 						Locale-Daten mit ',' als Tausendertrenner für de_DE, was

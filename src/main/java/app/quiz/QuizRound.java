@@ -8,6 +8,7 @@ import app.quiz.model.QuizAction;
 import app.quiz.model.Question;
 import app.quiz.model.Suggestion;
 import app.quiz.repository.Repository;
+import app.shared.Config;
 import app.shared.model.ButtonEnum;
 import app.shared.model.QuizQuestionData;
 import app.shared.model.QuizQuestionResult;
@@ -87,6 +88,10 @@ public class QuizRound {
 	 * @return den Vorschlag, oder {@code null}, wenn die API keinen geliefert hat
 	 */
 	private Suggestion fetchSuggestion(Question question, String instruction) {
+		if (!Config.get("offline", "false").equals("false")) {
+			Alerts.show("Kein Kartenvorschlag", "Die Suite läuft offline, Claude ist nicht erreichbar.", ButtonEnum.OK);
+			return null;
+		}
 		Prompt prompt = repository.latestPrompt();
 		ClaudeClient client = new ClaudeClient();
 		Suggestion suggestion;

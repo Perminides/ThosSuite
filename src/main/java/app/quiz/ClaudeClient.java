@@ -2,7 +2,6 @@ package app.quiz;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
@@ -16,6 +15,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import app.quiz.model.Question;
 import app.quiz.model.Suggestion;
 import app.shared.Config;
+import app.shared.Http;
 
 /**
  * Holt einen Kartenvorschlag von der Claude-API.
@@ -40,7 +40,6 @@ public class ClaudeClient {
 	private static final Duration TIMEOUT = Duration.ofMinutes(3);
 
 	private static final ObjectMapper MAPPER = new ObjectMapper();
-	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build();
 
 	private final String apiKey;
 
@@ -99,7 +98,7 @@ public class ClaudeClient {
 
 	private static String send(HttpRequest request) {
 		try {
-			HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
+			HttpResponse<String> response = Http.send(request, HttpResponse.BodyHandlers.ofString());
 			if (response.statusCode() != 200)
 				throw new ClaudeException("Die Claude-API meldet HTTP " + response.statusCode() + ":\n" + response.body());
 			return response.body();

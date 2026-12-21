@@ -16,6 +16,7 @@ import app.controller.MainWindow;
 import app.shared.AppClock;
 import app.shared.Config;
 import app.shared.DB;
+import app.shared.Http;
 import app.shared.Log;
 import app.shared.SingleInstanceGuard;
 import javafx.application.Application;
@@ -143,6 +144,11 @@ public class ThosSuiteApp extends Application {
 
                 // B) Fonts laden
                 loadFonts();
+
+                // Kaputter Truststore oder fehlendes px beendet die Suite (catch unten).
+                if (Config.get("offline", "false").equals("false")) {
+                    Http.init();
+                }
 
                 // C) Zurück in den UI-Thread
 				Platform.runLater(() -> {

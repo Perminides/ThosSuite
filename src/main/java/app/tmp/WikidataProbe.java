@@ -5,7 +5,6 @@ import java.net.ConnectException;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
@@ -26,6 +25,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.shared.AppClock;
 import app.shared.Config;
+import app.shared.Http;
 import app.shared.Log;
 
 /**
@@ -51,14 +51,12 @@ public class WikidataProbe {
 	private static final String ENDPOINT = "https://query.wikidata.org/sparql";
 	// Wie das Limit von Wikidata selbst: ungecacht dauert die Abfrage gemessen 5 bis 37 s
 	private static final Duration TIMEOUT = Duration.ofSeconds(60);
-	private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(15);
 	private static final String ENTITY_PREFIX = "http://www.wikidata.org/entity/";
 	private static final String FILE_PREFIX = "http://commons.wikimedia.org/wiki/Special:FilePath/";
 	private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 	private static final DateTimeFormatter FILE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss");
 
 	private static final ObjectMapper MAPPER = new ObjectMapper();
-	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
 
 	/** Alle Codes, die Wikidata am 23.10.2026 an einem Eintrag führte — historische wie DD und YU eingeschlossen. */
 	private static final String CODES = """
@@ -163,14 +161,14 @@ public class WikidataProbe {
 				.POST(HttpRequest.BodyPublishers.ofString("query=" + URLEncoder.encode(query, StandardCharsets.UTF_8)))
 				.build();
 		try {
-			HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
+			HttpResponse<String> response = Http.send(request, HttpResponse.BodyHandlers.ofString());
 			if (response.statusCode() != 200)
 				throw new RuntimeException("Wikidata meldet HTTP " + response.statusCode());
 			return response.body();
 		} catch (HttpTimeoutException e) {
 			throw new RuntimeException("Wikidata antwortet nicht (Zeitüberschreitung nach " + TIMEOUT.toSeconds() + " s)", e);
 		} catch (ConnectException e) {
-			throw new RuntimeException("Wikidata ist nicht erreichbar", e);
+			throw new RuntimeException("Wikidata ist nicht erreichbar: " + e.getMessage(), e);
 		} catch (IOException e) {
 			throw new RuntimeException("Wikidata-Abruf fehlgeschlagen: " + e.getMessage(), e);
 		} catch (InterruptedException e) {

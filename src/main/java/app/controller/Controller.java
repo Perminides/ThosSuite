@@ -74,6 +74,7 @@ public class Controller{
     private Exception activityError;
     private Exception movieImportError;
     private Exception wikidataError; // Wegwerf-Experiment, siehe app.tmp.WikidataProbe
+    private boolean connectionSuccess; // true, sobald ein Abruf geklappt hat
 
     
     public enum SessionSwitchAction {
@@ -116,6 +117,7 @@ public class Controller{
         if (Config.get("offline", "false").equals("false")) {
             try {
                 activityDataFetcher.fetch();
+                connectionSuccess = true;
             } catch (Exception e) {
                 activityError = e;
                 Log.error(this.getClass(), "Aktivitäts-Abruf fehlgeschlagen", e);
@@ -123,6 +125,7 @@ public class Controller{
 
             try {
                 new MovieImporter().run();
+                connectionSuccess = true;
             } catch (Exception e) {
                 movieImportError = e;
                 Log.error(this.getClass(), "TMDB-Import fehlgeschlagen", e);
@@ -130,6 +133,7 @@ public class Controller{
 
             try {
                 new WikidataProbe().run();
+                connectionSuccess = true;
             } catch (Exception e) {
                 wikidataError = e;
                 Log.error(this.getClass(), "Wikidata-Abruf fehlgeschlagen", e);
@@ -155,6 +159,11 @@ public class Controller{
             failed.add("TMDB: " + movieImportError.getMessage());
         if (wikidataError != null)
             failed.add("Wikidata: " + wikidataError.getMessage());
+
+        // Scheitern alle, liegt es fast sicher an der Verbindung und nicht an den Diensten.
+        if (!failed.isEmpty() && !connectionSuccess)
+            failed.addFirst("Kein einziger Abruf hat geklappt. Internetverbindung (VPN, Hotspot) prüfen "
+                    + "oder für den Offline-Betrieb offline=true setzen.");
 
         if (!failed.isEmpty())
             Alerts.show("Importe fehlgeschlagen", String.join("\n\n", failed), ButtonEnum.OK);
@@ -343,6 +352,10 @@ public class Controller{
     }
     
     public void additionalTmdbImportSelected() {
+    	if (!Config.get("offline", "false").equals("false")) {
+    		Alerts.show("TMDB-Import", "Die Suite läuft offline, TMDB ist nicht erreichbar.", ButtonEnum.OK);
+    		return;
+    	}
     	new SeriesImporter().run();
     }
     

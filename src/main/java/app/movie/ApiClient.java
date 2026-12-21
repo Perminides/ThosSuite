@@ -1,9 +1,9 @@
 package app.movie;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +22,7 @@ import app.movie.model.json.SeasonJSON;
 import app.movie.model.json.TvShowJSON;
 import app.movie.model.json.TvShowRatingsPageJSON;
 import app.shared.Config;
+import app.shared.Http;
 import app.shared.Log;
 
 /**
@@ -46,6 +47,7 @@ public class ApiClient {
     private static final String BASE_URL_V4 = "https://api.themoviedb.org/4/";
     private static final String LANG_EN = "en-US";
     private static final String LANG_DE = "de";
+    private static final Duration TIMEOUT = Duration.ofSeconds(5);
 
     private static final ObjectMapper mapper;
 
@@ -341,16 +343,14 @@ public class ApiClient {
     private byte[] getImage(String path, PosterWidth width) {
         String urlString = "https://image.tmdb.org/t/p/" + width.token() + path;
         Log.info(ApiClient.class, "TMDB getImage, url " + urlString);
+        HttpRequest request = HttpRequest.newBuilder(URI.create(urlString)).timeout(TIMEOUT).GET().build();
         try {
-            HttpURLConnection con = (HttpURLConnection) URI.create(urlString).toURL().openConnection();
-            con.setRequestMethod("GET");
-            con.setConnectTimeout(5000);
-            con.setReadTimeout(5000);
-            try (var is = con.getInputStream()) {
-                return is.readAllBytes();
-            }
+            HttpResponse<byte[]> response = Http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            if (response.statusCode() != 200)
+                throw new RuntimeException("TMDB meldet HTTP " + response.statusCode());
+            return response.body();
         } catch (Exception e) {
-            throw new RuntimeException("[FAILFAST] TMDB getImage: Download fehlgeschlagen. url: " + urlString, e);
+            throw new RuntimeException("[FAILFAST] TMDB getImage: Download fehlgeschlagen (" + e.getMessage() + "). url: " + urlString, e);
         }
     }
 
@@ -401,25 +401,21 @@ public class ApiClient {
      * @return                    Response-Body als String
      */
     private String sendGet(String urlString, String authorizationHeader) {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(urlString))
+                .timeout(TIMEOUT)
+                .header("Accept", "application/json")
+                .GET();
+        if (authorizationHeader != null)
+            builder.header("Authorization", authorizationHeader);
         try {
-            HttpURLConnection con = (HttpURLConnection) URI.create(urlString).toURL().openConnection();
-            con.setRequestMethod("GET");
-            con.setConnectTimeout(5000);
-            con.setReadTimeout(5000);
-            con.setRequestProperty("Accept", "application/json");
-            if (authorizationHeader != null)
-                con.setRequestProperty("Authorization", authorizationHeader);
-            try (BufferedReader br = new BufferedReader(new InputStreamReader(con.getInputStream(), "utf-8"))) {
-                StringBuilder response = new StringBuilder();
-                String line;
-                while ((line = br.readLine()) != null)
-                    response.append(line.trim());
-                return response.toString();
-            }
+            HttpResponse<String> response = Http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200)
+                throw new RuntimeException("TMDB meldet HTTP " + response.statusCode());
+            return response.body();
         } catch (Exception e) {
             // Ohne Query-String: der trägt bei v3 den api_key und die session_id.
             int query = urlString.indexOf('?');
-            throw new RuntimeException("[FAILFAST] TMDB API request failed for URL: "
+            throw new RuntimeException("[FAILFAST] TMDB API request failed (" + e.getMessage() + ") for URL: "
                     + (query < 0 ? urlString : urlString.substring(0, query)), e);
         }
     }
