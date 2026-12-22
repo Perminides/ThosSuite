@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Map;
 
 /**
  * Zentrale Fassade fuer alle Suite-Werte. Eine einzige oeffentliche Tür ueber zwei
@@ -28,7 +29,16 @@ public class Config {
     private Config() {}
 
     /**
-     * Streng lineare Konstruktion — <b>die Reihenfolge ist keine Kosmetik.</b>
+     * Only used by scripts...
+     * 
+     * @param folderPath
+     */
+    public static void init(String folderPath) {
+        init(folderPath, Map.of());
+    }
+
+    /**
+     * Streng lineare Konstruktion.
      *
      * <p>{@code DB} bekommt seine Pfade hier als <b>Parameter</b> und fragt sie nicht selbst bei der
      * Fassade ab. Genau das hält den Bootstrap baubar. Zöge {@code DB} sie stattdessen aus
@@ -38,9 +48,11 @@ public class Config {
      *
      * <p>Deshalb liest hier nur der {@code ConfigFileSource}, und zwar <i>vor</i> {@code DB.init}.
      * Wer das später „vereinfacht", zerlegt den Start.</p>
+     *
+     * @param overrides Werte, die gleichnamige Keys der config-Datei für diesen Lauf überdecken
      */
-    public static void init(String folderPath) {
-        fileSource = new ConfigFileSource(folderPath);
+    public static void init(String folderPath, Map<String, String> overrides) {
+        fileSource = new ConfigFileSource(folderPath, overrides);
 
         Path dbFolder = Path.of(fileSource.get("dbFolder"));
         DB.init(dbFolder.resolve("thossuite.db"), dbFolder.resolve("movies.db"), dbFolder.resolve("quiz.db"));

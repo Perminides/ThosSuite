@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.ZoneId;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 import app.controller.Controller;
@@ -138,9 +139,14 @@ public class ThosSuiteApp extends Application {
                     logDir.mkdirs();
                 }
 
-                Config.init(finalDataFolder);
+                Map<String, String> overrides = getParameters().getNamed();
+                Config.init(finalDataFolder, overrides);
                 Log.initLog(finalDataFolder, getParameters());
                 Log.info(ThosSuiteApp.class, "Start Suite (Async Init via Splash)");
+                if (!overrides.isEmpty()) {
+                    // Nur die Keys: ein Wert könnte ein Token sein.
+                    Log.info(ThosSuiteApp.class, "Per Startparameter überschrieben: " + overrides.keySet());
+                }
 
                 // B) Fonts laden
                 loadFonts();

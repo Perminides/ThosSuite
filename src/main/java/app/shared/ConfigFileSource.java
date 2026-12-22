@@ -7,10 +7,12 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Liest die config-Datei und haelt deren rohe Werte sowie die daraus abgeleiteten
- * (computed) Pfade. Read-only: nach dem Einlesen aendert sich hier nichts mehr.
+ * (computed) Pfade. Startparameter ueberdecken einzelne Dateiwerte fuer diesen einen Lauf.
+ * Read-only: nach dem Einlesen aendert sich hier nichts mehr.
  * <p>
  * Package-private. Nach aussen spricht nur die Config-Fassade; dieser Store ist ihr
  * interner Kollaborateur fuer die unveraenderliche Menge (Datei + computed).
@@ -19,7 +21,7 @@ class ConfigFileSource {
 
     private final LinkedHashMap<String, String> props = new LinkedHashMap<>();
 
-    ConfigFileSource(String folderPath) {
+    ConfigFileSource(String folderPath, Map<String, String> overrides) {
         if (!folderPath.endsWith("/") && !folderPath.endsWith("\\")) {
             folderPath = folderPath + "/";
         }
@@ -47,6 +49,14 @@ class ConfigFileSource {
             }
         } catch (IOException e) {
             throw new RuntimeException("Fehler beim Lesen der config-Datei in " + configFile.getAbsolutePath(), e);
+        }
+
+        // Vor den computed Pfaden: die sind damit nicht überschreibbar.
+        for (Map.Entry<String, String> override : overrides.entrySet()) {
+            if (!props.containsKey(override.getKey())) {
+                throw new RuntimeException("Startparameter ohne passenden Key in der config-Datei: --" + override.getKey());
+            }
+            props.put(override.getKey(), override.getValue().strip());
         }
 
         props.put("rootFolder",       folderPath);
