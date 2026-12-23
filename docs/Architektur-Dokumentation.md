@@ -201,7 +201,9 @@ reicht deshalb keine Werte durch Konstruktoren). Dahinter liegen zwei package-pr
 die kein Aufrufer direkt sieht:
 
 - **`ConfigFileSource`** liest beim Start die config-Datei und hält deren rohe Werte zusammen
-  mit den daraus abgeleiteten (computed) Ordnerpfaden in einer Map. **Read-only**
+  mit den daraus abgeleiteten (computed) Ordnerpfaden in einer Map. **Read-only**.
+  Startparameter der Form `--key=wert` überdecken gleichnamige Keys der config-Datei für einen
+  Lauf; unbekannte Keys brechen den Start ab.
 - **`KeyValueRepository`** bedient die `key_values`-Tabelle: veränderliche Laufzeitwerte, die
   Neustarts überdauern (Import-Zeitpunkte, Datei-Hashes, UI-Präferenzen wie Sortierreihenfolge
   oder zuletzt gewähltes Skin).

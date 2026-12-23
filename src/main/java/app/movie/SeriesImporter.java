@@ -522,7 +522,7 @@ public class SeriesImporter {
                 var movieDetails = api.getMovieDetails(id);
                 if (movieDetails.poster_path != null) {
                     for (byte[] image : api.getPosters(movieDetails.poster_path)) {
-                        StoredPoster stored = PosterFiles.storeIfAbsent(movieDetails.poster_path, image);
+                        StoredPoster stored = PosterFiles.store(movieDetails.poster_path, image);
                         movieRepo.updateMoviePoster(id, stored.width(), stored.height(), PosterFiles.LANGUAGE,
                                 movieDetails.poster_path.substring(1), stored.filename());
                     }
@@ -565,7 +565,7 @@ public class SeriesImporter {
                 var showDetails = api.getTvShowDetailsEnOnly(id);
                 if (showDetails.poster_path != null) {
                     for (byte[] image : api.getPosters(showDetails.poster_path)) {
-                        StoredPoster stored = PosterFiles.storeIfAbsent(showDetails.poster_path, image);
+                        StoredPoster stored = PosterFiles.store(showDetails.poster_path, image);
                         tvShowRepo.insertTvShowImage(id, showDetails.poster_path, stored.width(),
                                 stored.height(), PosterFiles.LANGUAGE, stored.filename());
                     }
@@ -735,7 +735,7 @@ public class SeriesImporter {
                     + contextName);
 
         try {
-            dbInsert.insert(PosterFiles.storeIfAbsent(posterPath, imageData));
+            dbInsert.insert(PosterFiles.store(posterPath, imageData));
         } catch (Exception e) {
             throw new RuntimeException("savePoster fehlgeschlagen. contextName=" + contextName, e);
         }

@@ -26,7 +26,7 @@ import app.shared.Log;
  *
  * Ablauf:
  * 1. Seite 1 der bewerteten Filme laden
- * 2. Neue Bewertungen importieren (solange created_at neuer als lastMovieImport)
+ * 2. Neue Bewertungen importieren (bis zum ersten Film, der schon in der DB steht)
  * 3. Rolling-Check: eine weitere Seite auf Umbewertungen prüfen
  * 4. Timestamps und Seitenzähler in key_values aktualisieren
  *
@@ -104,29 +104,37 @@ public class MovieImporter {
     }
 
     /**
-     * Verarbeitet neue Bewertungen auf einer Seite.
-     * Bricht ab sobald ein Film gefunden wird, der bereits in der DB existiert.
+     * Importiert alle neuen Bewertungen, von alt nach neu.
+     *
+     * <p>TMDB liefert von neu nach alt, und der erste Film, der schon in der DB steht, gilt als
+     * Grenze. Deshalb wird erst gesammelt und dann rückwärts importiert: Scheitert ein Film, sind
+     * nur ältere committet, und der nächste Lauf setzt genau bei ihm wieder an.</p>
      *
      * @return Anzahl neu importierter Filme
      */
     private int processNewMovies(MovieRatingsPageJSON firstPage) {
-        int count = 0;
+        List<MovieRatingJSON> newRatings = collectNewRatings(firstPage);
+        for (MovieRatingJSON rating : newRatings.reversed())
+            importNewMovie(rating);
+        return newRatings.size();
+    }
+
+    /** Sammelt die Bewertungen bis zum ersten bekannten Film, von neu nach alt. Schreibt nichts. */
+    private List<MovieRatingJSON> collectNewRatings(MovieRatingsPageJSON firstPage) {
+        List<MovieRatingJSON> newRatings = new ArrayList<>();
         int pageNo = 1;
         MovieRatingsPageJSON page = firstPage;
-        outer:
         while (true) {
             for (MovieRatingJSON rating : page.results) {
                 if (movieRepo.getMovieRating(rating.id) != null)
-                    break outer;
-                importNewMovie(rating);
-                count++;
+                    return newRatings;
+                newRatings.add(rating);
             }
             if (pageNo >= page.total_pages)
-                break;
+                return newRatings;
             pageNo++;
             page = api.getRatedMovies(pageNo);
         }
-        return count;
     }
 
     /**
@@ -156,13 +164,6 @@ public class MovieImporter {
         CreditListJSON credits = api.getMovieCredits(rating.id);
         List<byte[]> posters = movie.poster_path == null ? List.of() : api.getPosters(movie.poster_path);
 
-        // Die Poster liegen im Dateisystem, nicht in der Transaktion — ein rollback() erwischt sie
-        // nicht. Bliebe eine Datei liegen, scheiterte derselbe Film beim nächsten Start erneut, und
-        // zwar an "Bild existiert bereits". Deshalb merken und im catch mit aufräumen. Die harte
-        // Prüfung in PosterFiles.save bleibt so erhalten: sie meldet dann echte Namenskollisionen
-        // und nicht mehr die Trümmer des eigenen Vorlaufs.
-        List<String> writtenPosters = new ArrayList<>();
-
         try (var conn = DB.getNewTmdbConnection()) {
             try {
                 movieRepo.insertMovie(movie, conn);
@@ -173,8 +174,7 @@ public class MovieImporter {
                             + " (id=" + movie.id + ")");
 
                 for (byte[] image : posters) {
-                    StoredPoster stored = PosterFiles.storeNew(movie.poster_path, image);
-                    writtenPosters.add(stored.filename());
+                    StoredPoster stored = PosterFiles.store(movie.poster_path, image);
                     movieRepo.insertMovieImage(movie, stored.width(), stored.height(), stored.filename(), conn);
                 }
                 movieRepo.insertMovieRating(rating, null, conn);
@@ -186,7 +186,6 @@ public class MovieImporter {
                 Log.info(MovieImporter.class, "Film erfolgreich importiert: " + movie.title);
             } catch (Exception e) {
                 conn.rollback();
-                PosterFiles.delete(writtenPosters);
                 throw new RuntimeException("Import fehlgeschlagen für Film: " + rating.title + " (id=" + rating.id + ")", e);
             }
         } catch (SQLException e) {
