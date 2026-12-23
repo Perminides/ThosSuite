@@ -65,8 +65,8 @@ class DbDeckProgressRepository {
 		        for (PlayedCardData row : rows) {
 		            psLearn.setString(1, type.getId());
 		            psLearn.setInt(2, row.cardId());
-		            psLearn.setString(3, AppClock.TODAY.toString()); // Wird nur im Insert-Fall genutzt
-		            psLearn.setString(4, AppClock.TODAY.toString());
+		            psLearn.setString(3, AppClock.LEARN_DAY.toString()); // Wird nur im Insert-Fall genutzt
+		            psLearn.setString(4, AppClock.LEARN_DAY.toString());
 		            psLearn.setInt(5, row.level());
 		            psLearn.setInt(6, row.wrongCount());
 		            psLearn.execute();
@@ -76,7 +76,7 @@ class DbDeckProgressRepository {
 		            psLog.setString(3, row.playedTimestamp().truncatedTo(ChronoUnit.SECONDS).toString());
 		            psLog.setBoolean(4, row.correctFlag());
 		            psLog.setInt(5, row.level());
-		            psLog.setString(6, AppClock.TODAY.toString()); // Der Suite-Tag, nicht das Datum aus dem Zeitstempel
+		            psLog.setString(6, AppClock.LEARN_DAY.toString()); // Der Suite-Tag, nicht das Datum aus dem Zeitstempel
 		            psLog.execute();
 		        }
 		        conn.commit();
@@ -97,7 +97,7 @@ class DbDeckProgressRepository {
 		    String sql = "select count(*) "
 		            + "from card_learn_stat "
 		            + "where deck = '" + type.getId() + "' "
-		            + "and date(first_played) = '" + AppClock.TODAY + "'";
+		            + "and date(first_played) = '" + AppClock.LEARN_DAY + "'";
 		    try (Statement statement = conn.createStatement();
 		         ResultSet rs = statement.executeQuery(sql)) {
 		        rs.next();
@@ -121,8 +121,8 @@ class DbDeckProgressRepository {
 		    String sql = "select count(*) "
 		            + "from card_learn_stat "
 		            + "where deck = '" + type.getId() + "' "
-		            + "and (date(last_played, '+' || level || ' days') <= '" + AppClock.TODAY + "' "
-		            + "or date(last_played) = '" + AppClock.TODAY + "')";
+		            + "and (date(last_played, '+' || level || ' days') <= '" + AppClock.LEARN_DAY + "' "
+		            + "or date(last_played) = '" + AppClock.LEARN_DAY + "')";
 		    try (Statement statement = conn.createStatement();
 		         ResultSet rs = statement.executeQuery(sql)) {
 		        rs.next();

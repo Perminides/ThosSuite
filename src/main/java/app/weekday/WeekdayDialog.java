@@ -1,13 +1,13 @@
 package app.weekday;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
 
+import app.shared.AppClock;
 import app.shared.Log;
 import app.shared.model.AlertOptions;
 import app.shared.model.ButtonEnum;
@@ -27,7 +27,7 @@ public class WeekdayDialog {
     private final WeekdayRepository repository = new WeekdayRepository();
 
     public void showForDaily() {
-        if (repository.playedToday() || LocalDateTime.now().getHour() < 6) {
+        if (repository.playedToday() || AppClock.learnNow().getHour() < 6) {
             Log.info(this, "WeekdayDialog gerade nicht dran. Wir überspringen das mal (bereits gespielt oder es ist noch nachts).");
             return;
         }

@@ -233,7 +233,7 @@ class SessionProgress {
 				if (!learnStat.isDueToday())
 					throw new RuntimeException("Sicherheitsnetz eingebaut. Diese Karte war gar nicht dran. Und ich soll den Fortschritt überschreiben? Mache ich ungern!");
 				learnStat.setLevel(learnStat.calculateNewLevel(cp.isCorrectlyAnswered(), true));
-				learnStat.setLastPlayed(AppClock.TODAY);
+				learnStat.setLastPlayed(AppClock.LEARN_DAY);
 				if (!cp.isCorrectlyAnswered())
 					learnStat.incrementWrongCount();
 			}

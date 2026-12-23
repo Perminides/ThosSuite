@@ -228,11 +228,13 @@ public class MessageRepository {
      * Gibt die Anzahl der heute importierten Nachrichten aller Quellen zurück.
      */
     public int getMessageCountToday() {
-        String sql = "SELECT count(*) FROM msg_messages WHERE date(sent_at) = date('now')";
+        String sql = "SELECT count(*) FROM msg_messages WHERE date(sent_at) = ?";
         Connection con = DB.getConnection();
-        try (PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getInt(1) : 0;
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, LocalDate.now().toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
         } catch (Exception e) {
             throw new RuntimeException("Fehler beim Laden der Nachrichten von heute.", e);
         }

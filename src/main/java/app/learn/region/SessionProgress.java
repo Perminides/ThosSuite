@@ -155,7 +155,7 @@ public abstract class SessionProgress {
 			throw new RuntimeException("Sicherheitsnetz eingebaut. Diese Region war gar nicht dran. Und ich soll den Fortschritt überschreiben? Mache ich ungern!");
 
 		stats.setLevel(stats.calculateNewLevel(correct, false));
-		stats.setLastPlayed(AppClock.TODAY);
+		stats.setLastPlayed(AppClock.LEARN_DAY);
 		if (!correct)
 			stats.incrementWrongCount();
 		service.savePlayedSession(spec, stats, correct, wrongId);

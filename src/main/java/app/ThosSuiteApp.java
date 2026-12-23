@@ -7,7 +7,7 @@ import java.io.StringWriter;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -68,19 +68,20 @@ public class ThosSuiteApp extends Application {
     @Override
     public void start(Stage primaryStage) {
     	// 0. Zeitzone überprüfen
-    	ZoneId expected = ZoneId.of("Europe/Berlin");
-    	ZoneId current = ZoneId.systemDefault();
-    	if (!current.equals(expected)) {
+    	if (!AppClock.WINDOWS_ZONE.equals(AppClock.HOME_ZONE)) {
+    	    String learnDay = AppClock.LEARN_DAY.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
     	    Alert alert = new Alert(Alert.AlertType.WARNING);
-    	    alert.setTitle("Falsche Zeitzone");
-    	    alert.setHeaderText("Die Suite läuft in der Zeitzone " + current + " statt " + expected);
-    	    alert.setContentText("Timestamps werden falsch berechnet. (Beim Message Import z.B.\noder beim Abspeichern des Fortschritts)\n\nTrotzdem starten?");
-    	    ButtonType yes = new ButtonType("Ja, trotzdem starten", ButtonBar.ButtonData.YES);
+    	    alert.setTitle("Andere Zeitzone");
+    	    alert.setHeaderText("Windows steht auf " + AppClock.WINDOWS_ZONE + ". Lerntag ist der " + learnDay + ".");
+    	    alert.setContentText("Fälligkeit, Lernstand und Wochentagsaufgabe richten sich nach diesem Tag.\nAlles andere läuft in deutscher Zeit.\n\nStarten?");
+    	    ButtonType yes = new ButtonType("Ja, starten", ButtonBar.ButtonData.YES);
     	    ButtonType cancel = new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
     	    alert.getButtonTypes().setAll(yes, cancel);
     	    Optional<ButtonType> result = alert.showAndWait();
-    	    if (result.isEmpty() || result.get() != yes)
+    	    if (result.isEmpty() || result.get() != yes) {
     	        Platform.exit();
+    	        return;
+    	    }
     	}
     	
         // 1. Splash Screen erstellen und anzeigen

@@ -13,7 +13,7 @@ public class LearnStat {
 	private final static Random random = new Random();
 	
 	public static LearnStat forFirstPlay(boolean correct) {
-		return new LearnStat(AppClock.TODAY, correct ? 1 : 0, correct ? 0 : 1);
+		return new LearnStat(AppClock.LEARN_DAY, correct ? 1 : 0, correct ? 0 : 1);
 	}
 	
 	private LocalDate lastPlayed;
@@ -31,7 +31,7 @@ public class LearnStat {
 	}
 	
 	public boolean isDueToday() {
-		return getDueDate().isBefore(AppClock.TODAY.plusDays(1));
+		return getDueDate().isBefore(AppClock.LEARN_DAY.plusDays(1));
 	}
 
 	@Override
@@ -81,7 +81,7 @@ public class LearnStat {
 			return playAgainToday ? 0 : 1;
 
 		double jitter = 0.1 - random.nextDouble() / 5;
-		long gap = ChronoUnit.DAYS.between(lastPlayed, AppClock.TODAY);
+		long gap = ChronoUnit.DAYS.between(lastPlayed, AppClock.LEARN_DAY);
 		return (int) Math.max(1, Math.round(2 * gap + (2 * gap) * jitter));
 	}
 }

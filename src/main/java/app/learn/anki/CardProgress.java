@@ -31,6 +31,7 @@ import app.learn.anki.model.Card.SketchImageAdd;
 import app.learn.anki.model.Card.SketchImageFill;
 import app.learn.anki.model.Card.SketchImageMark;
 import app.learn.anki.model.Card.Step;
+import app.shared.AppClock;
 import app.shared.Log;
 import app.shared.model.CollectChip;
 
@@ -579,7 +580,7 @@ public class CardProgress {
 	 * eine Skizze im selben Bildrahmen.</p>
 	 */
 	private void failed() {
-		playedTimestamp = LocalDateTime.now();
+		playedTimestamp = AppClock.learnNow();
 		correctlyAnswered = false;
 		if (card.getOnFailSteps().isEmpty()) {
 			phase = Phase.REVEALED_WAITING;
@@ -608,7 +609,7 @@ public class CardProgress {
 	    if (currentIndex >= steps.size()) {
 	    	// Wenn es nicht auf false steht, habe ich noch keinen Fehler gemacht, dann setze es auf true, wenn alle Steps durch.
 	    	if (correctlyAnswered == null) {
-	    		playedTimestamp = LocalDateTime.now();
+	    		playedTimestamp = AppClock.learnNow();
 	    		correctlyAnswered = true;
 	    	}
 	    	cardFinished();

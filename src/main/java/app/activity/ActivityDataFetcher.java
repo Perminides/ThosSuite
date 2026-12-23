@@ -33,7 +33,7 @@ public class ActivityDataFetcher {
     private final List<DayData> fetchedDays = new ArrayList<>();
 
     /**
-     * Holt alles, was seit dem letzten Import angefallen ist, bis einschließlich gestern.
+     * Holt alles, was seit dem letzten Import angefallen ist, bis zum letzten abgeschlossenen Tag.
      */
     public void fetch() {
         LocalDate lastImported = repository.getLastImportedDate();
@@ -43,21 +43,21 @@ public class ActivityDataFetcher {
                 "Kein Import-Verlauf gefunden. Bitte manuell das erste Datum in die Datenbank eintragen.");
 
         LocalDate startDate = lastImported.plusDays(1);
-        LocalDate yesterday = AppClock.TODAY.minusDays(1);
+        LocalDate endDate = AppClock.lastCompletedDay();
 
-        if (startDate.isAfter(yesterday)) {
+        if (startDate.isAfter(endDate)) {
             Log.debug(this, "Kein Import nötig. Letzter Import: " + lastImported);
             return;
         }
 
-        Log.info(this, "Import von " + startDate + " bis " + yesterday);
+        Log.info(this, "Import von " + startDate + " bis " + endDate);
 
         ApiClient client = new ApiClient();
-        Map<LocalDate, Integer> stepsByDay = client.fetchDailySteps(startDate, yesterday);
-        List<Exercise> activities = client.fetchActivities(startDate, yesterday);
+        Map<LocalDate, Integer> stepsByDay = client.fetchDailySteps(startDate, endDate);
+        List<Exercise> activities = client.fetchActivities(startDate, endDate);
 
         LocalDate current = startDate;
-        while (!current.isAfter(yesterday)) {
+        while (!current.isAfter(endDate)) {
             // stepsByDay.get liefert null, wenn Health den Tag nicht führt — das bleibt so
             fetchedDays.add(new DayData(current, stepsByDay.get(current), activitiesOn(current, activities)));
             current = current.plusDays(1);

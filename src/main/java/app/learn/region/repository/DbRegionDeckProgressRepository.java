@@ -5,7 +5,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.Map;
@@ -57,13 +56,13 @@ public class DbRegionDeckProgressRepository {
 	         PreparedStatement psLog = conn.prepareStatement(logSQL)) {
 	        psLearn.setString(1, spec.getDeckType().getId());
 	        psLearn.setString(2, spec.getMode().name());
-	        psLearn.setString(3, AppClock.TODAY.toString()); // Wird nur im Insert-Fall genutzt
-	        psLearn.setString(4, AppClock.TODAY.toString());
+	        psLearn.setString(3, AppClock.LEARN_DAY.toString()); // Wird nur im Insert-Fall genutzt
+	        psLearn.setString(4, AppClock.LEARN_DAY.toString());
 	        psLearn.setInt(5, stats.getCurrentLevel());
 	        psLearn.setInt(6, stats.getWrongCount());
 	        psLearn.execute();
 
-	        psLog.setString(1, LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString());
+	        psLog.setString(1, AppClock.learnNow().truncatedTo(ChronoUnit.SECONDS).toString());
 	        psLog.setString(2, spec.getDeckType().getId());
 	        psLog.setString(3, spec.getMode().name());
 	        psLog.setBoolean(4, correct);

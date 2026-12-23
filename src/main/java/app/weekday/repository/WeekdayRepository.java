@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 
+import app.shared.AppClock;
 import app.shared.DB;
 import app.weekday.model.WeekdayStats;
 
@@ -15,7 +16,7 @@ public class WeekdayRepository {
         String sql = "SELECT 1 FROM weekday WHERE day = ? LIMIT 1";
         Connection con = DB.getConnection();
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, LocalDate.now().toString());
+            ps.setString(1, AppClock.learnNow().toLocalDate().toString());
             ResultSet rs = ps.executeQuery();
             return rs.next();
         } catch (SQLException e) {
@@ -27,7 +28,7 @@ public class WeekdayRepository {
         String sql = "INSERT INTO weekday (day, date, seconds_needed) VALUES (?, ?, ?)";
         Connection con = DB.getConnection();
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, LocalDate.now().toString());
+            ps.setString(1, AppClock.learnNow().toLocalDate().toString());
             ps.setString(2, puzzleDate.toString());
             ps.setInt(3, secondsNeeded);
             ps.executeUpdate();

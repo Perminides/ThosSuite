@@ -25,18 +25,18 @@ public class StartupService {
      * Wird in Controller.runPostTasks() aufgerufen.
      */
     public void checkAndPrompt() {
-    	LocalDate yesterday = AppClock.TODAY.minusDays(1);
+    	LocalDate endDate = AppClock.lastCompletedDay();
         
         // Letzten Eintrag finden
         LocalDate lastEntry = repository.getLastEntryDate();
         
         if (lastEntry == null) {
-            showInputDialog(yesterday);
+            showInputDialog(endDate);
             return;
         }
         
         LocalDate current = lastEntry.plusDays(1);
-        while (!current.isAfter(yesterday)) {
+        while (!current.isAfter(endDate)) {
             boolean continued = showInputDialog(current); // BOOLEAN zurück!
             if (!continued) {
                 Log.info(this, "Alkohol-Eingabe abgebrochen bei " + current);
