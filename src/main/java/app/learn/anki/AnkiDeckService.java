@@ -133,6 +133,20 @@ public class AnkiDeckService {
 		return new ArrayList<Card>(dueCards.get(type).values());
 	}
 
+	/** Wie viele Karten das Deck insgesamt hat. */
+	public int getCardCount(Deck type) {
+		return allCards.get(type).size();
+	}
+
+	/** Wie viele Karten des Decks noch nie dran waren. */
+	public int getNewCardCount(Deck type) {
+		int count = 0;
+		for (Card card : allCards.get(type))
+			if (card.isNew())
+				count++;
+		return count;
+	}
+
 	public Set<String> getAvailableLabels(Deck type) {
 	    return allLabels.get(type);
 	}

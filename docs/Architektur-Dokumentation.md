@@ -110,7 +110,9 @@ Log.error(this, "...", ex);  // SEVERE + Stacktrace
 main() → launch()
   → init()              // AppClock, setupGlobalExceptionHandler()
   → start()
-      → Zeitzonen-Check (Europe/Berlin; sonst Warn-Dialog, ggf. Abbruch)
+      → Zeitzonen-Check (steht Windows nicht auf Europe/Berlin: Dialog mit dem Lerntag, ggf. Abbruch).
+        Die Suite rechnet in Berlin-Zeit, nur Lernen und Wochentag folgen der Windows-Uhr. Aktivität
+        und Alkohol nehmen nur Tage, die in beiden Zonen vorbei sind (AppClock).
       → showSplashScreen()
       → getDataFolderFromArgs() oder showDirectoryChooser()
       → SingleInstanceGuard (suite.lock); alte .lck-Locks entfernen

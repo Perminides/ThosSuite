@@ -251,7 +251,7 @@ public class Controller{
 	public void onStatisticsMenuItemSelected(StatisticsItem item) {
 	    requestSessionSwitch(() -> {
 	        currentScreen = switch (item) {
-	            case DASHBOARD -> new DashboardScreen();
+	            case DASHBOARD -> new DashboardScreen(ankiDeckService);
 	            case ACTIVITY  -> new ActivityStatisticsScreen();
 	            case ALCOHOL   -> new AlcStatisticsScreen();
 	        };

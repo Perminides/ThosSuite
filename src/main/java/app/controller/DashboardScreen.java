@@ -9,7 +9,9 @@ import java.util.Locale;
 
 import app.activity.ActivityDashboardService;
 import app.alc.repository.AlcRepository;
+import app.learn.anki.AnkiDeckService;
 import app.learn.anki.repository.DeckRepository;
+import app.learn.model.Deck;
 import app.mattress.repository.MattressRepository;
 import app.messaging.repository.MessageRepository;
 import app.shared.Config;
@@ -24,8 +26,10 @@ import app.weekday.repository.WeekdayRepository;
 public class DashboardScreen implements Screen {
 
     private DashboardScreenView view = new DashboardScreenView();
+    private final AnkiDeckService ankiDeckService;
 
-    public DashboardScreen() {
+    public DashboardScreen(AnkiDeckService ankiDeckService) {
+        this.ankiDeckService = ankiDeckService;
         buildContent();
     }
 
@@ -91,6 +95,17 @@ public class DashboardScreen implements Screen {
                 formattedCards,
                 "Anzahl Ankikarten"
             ));
+
+        // Nur solange noch Karten offen sind; kommen neue dazu, ist die Kachel wieder da.
+        int newFlagCards = ankiDeckService.getNewCardCount(Deck.FLAG_CARDS);
+        if (newFlagCards > 0) {
+            int allFlagCards = ankiDeckService.getCardCount(Deck.FLAG_CARDS);
+            int percentSeen = (allFlagCards - newFlagCards) * 100 / allFlagCards; // abgerundet
+            tiles.add(new DashboardTileData(
+                    percentSeen + " %",
+                    "Länderfragen schon gesehen (noch " + NumberFormat.getInstance(Locale.GERMANY).format(newFlagCards) + ")"
+                ));
+        }
 
         view.build(tiles);
 
