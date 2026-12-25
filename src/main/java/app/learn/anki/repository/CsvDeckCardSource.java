@@ -44,11 +44,11 @@ class CsvDeckCardSource {
 	        // Das Set merkt sich alle IDs über ALLE Dateien des Decks — eine Kollision fällt sofort auf.
 	        Set<Integer> seenIds = new HashSet<>();
 	        for (File deckFile : bundles.get(type))
-	            readInto(deckFile, result, seenIds);
+	            readInto(type, deckFile, result, seenIds);
 	        return result;
 	    }
 
-		private void readInto(File deckFile, List<Card> result, Set<Integer> seenIds) {
+		private void readInto(Deck type, File deckFile, List<Card> result, Set<Integer> seenIds) {
 	        // try-with-resources schließt den Reader automatisch am Ende
 	        try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(deckFile), Charset.forName("UTF-8")))) {
 	            br.readLine(); // Kopfzeile ueberspringen
@@ -59,7 +59,7 @@ class CsvDeckCardSource {
 	                String[] tokens = line.split(";");
 
 	                // 1. Wir bauen erst das Karten-Objekt (dabei wird die ID geparst)
-	                Card card = CardParser.parse(Arrays.asList(tokens), wordLists);
+	                Card card = CardParser.parse(type, Arrays.asList(tokens), wordLists);
 
 	                // 2. add() liefert 'false', wenn die ID schon drin war!
 	                if (!seenIds.add(card.getId())) {

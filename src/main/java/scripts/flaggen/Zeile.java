@@ -79,7 +79,7 @@ final class Zeile {
 		return FlagSheet.isSet(value) ? Integer.parseInt(value) : 1;
 	}
 
-	/** Spalte 2 der Deck-Datei. Die Suite liest sie nicht — sie macht den {@code git diff} lesbar. */
+	/** Spalte 2 der Deck-Datei: Sie landet als Bemerkung in der Karte und macht den {@code git diff} lesbar. */
 	String remark() {
 		return land() + (version() > 1 ? " (" + version() + ")" : "");
 	}

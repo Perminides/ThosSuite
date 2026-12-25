@@ -20,6 +20,7 @@ import java.util.function.Predicate;
 
 import app.learn.anki.model.WordLists;
 import app.learn.anki.repository.CardParser;
+import app.learn.model.Deck;
 
 /**
  * Erzeugt aus dem Systematik-Blatt die Zeilen des Flaggen-Decks.
@@ -140,7 +141,7 @@ public class FlagDeckGenerator {
 	/** Der echte Parser und ein Flächenlauf — beide finden anderes. */
 	private void check(List<String> steps) {
 		try {
-			CardParser.parse(steps, new WordLists(laender.wordLists()));
+			CardParser.parse(Deck.FLAG_CARDS, steps, new WordLists(laender.wordLists()));
 		} catch (RuntimeException e) {
 			throw new RuntimeException("die erzeugte Zeile ist nicht lesbar", e);
 		}

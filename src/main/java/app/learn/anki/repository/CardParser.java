@@ -30,6 +30,7 @@ import app.learn.anki.model.Card.SketchImageAdd;
 import app.learn.anki.model.Card.SketchImageFill;
 import app.learn.anki.model.Card.SketchImageMark;
 import app.learn.anki.model.Card.Step;
+import app.learn.model.Deck;
 import app.shared.model.SketchColor;
 
 /**
@@ -48,17 +49,18 @@ import app.shared.model.SketchColor;
 public class CardParser {
 
 	/** Ohne Wortlisten — ein Step mit Liste bricht dann ab. Für Aufrufer, die keine Listen laden. */
-	public static Card parse(List<String> csvTokens) {
-		return parse(csvTokens, WordLists.leer());
+	public static Card parse(Deck deck, List<String> csvTokens) {
+		return parse(deck, csvTokens, WordLists.leer());
 	}
 
 	/**
-	 * Eine an {@code ;} zerlegte Zeile: id, Bemerkung (wird nicht gelesen), Labels, danach die Steps.
+	 * Eine an {@code ;} zerlegte Zeile: id, Bemerkung, Labels, danach die Steps.
 	 * Die Wortlisten (Name → Einträge mit ihren Schreibweisen) brauchen Collect und Input mit Liste.
 	 * Ist public weil sie aus scripts aufgerufen wird. Ja, etwas unschön...
 	 */
-	public static Card parse(List<String> csvTokens, WordLists wordLists) {
+	public static Card parse(Deck deck, List<String> csvTokens, WordLists wordLists) {
 		int id = Integer.parseInt(csvTokens.get(0));
+		String remark = csvTokens.get(1).trim();
 		Set<String> labels = splitAndTrim(csvTokens.get(2));
 
 		List<Chunk> out = new ArrayList<>(); // Ergebnisliste: feste Schritte und Bloecke
@@ -133,7 +135,7 @@ public class CardParser {
 		if (segments != null)
 			throw new RuntimeException("<ShuffleStart> ohne <ShuffleEnd>\n" + String.join("\n", csvTokens));
 
-		return new Card(id, labels, out, onFail);
+		return new Card(deck, id, remark, labels, out, onFail);
 	}
 
     // --- Parsing eines einzelnen Step-Strings (ohne Marker) ---

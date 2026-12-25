@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
+import app.learn.model.Deck;
 import app.learn.model.LearnStat;
 import app.shared.model.SketchColor;
 import app.shared.AppClock;
@@ -101,7 +102,11 @@ public class Card {
 
     private final List<Chunk> chunks;
 	private final List<Step> onFailSteps;
+	/** Erst Deck und Id zusammen sind eindeutig. */
+	private final Deck deck;
 	private final int id;
+	/** Spalte 2 der Deck-Datei, darf leer sein. */
+	private final String remark;
 	private final Set<String> labels;
 	
 	private LearnStat learnStat;
@@ -111,8 +116,10 @@ public class Card {
 	 * an der Struktur ab und hängen nicht daran, wie die Zeile geschrieben war. Die Grammatik der
 	 * Zeile selbst prüft der Parser.
 	 */
-	public Card(int id, Set<String> labels, List<Chunk> chunks, List<Step> onFailSteps) {
+	public Card(Deck deck, int id, String remark, Set<String> labels, List<Chunk> chunks, List<Step> onFailSteps) {
+		this.deck = deck;
 		this.id = id;
+		this.remark = remark;
 		this.labels = Set.copyOf(labels);
 		this.chunks = List.copyOf(chunks);
 		this.onFailSteps = List.copyOf(onFailSteps);
@@ -167,8 +174,16 @@ public class Card {
     	return (learnStat == null);
     }
     
+    public Deck getDeck() {
+    	return deck;
+    }
+    
     public int getId() {
     	return id;
+    }
+    
+    public String getRemark() {
+    	return remark;
     }
     
     public LearnStat getLearnStat() {
