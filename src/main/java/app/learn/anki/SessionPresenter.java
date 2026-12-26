@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 import app.learn.MapService;
-import app.learn.anki.model.Card;
+import app.learn.anki.model.Step;
 import app.learn.model.Deck;
 import app.learn.model.GeoMap;
 import app.learn.model.LearnStat;
@@ -73,7 +73,7 @@ public class SessionPresenter {
                  FLAG_CARDS,
                  HANNOVER_CARDS-> new ImageMapLearnView(id, mapName, category, map::geometryFor, callbacks);
             case FAST_WRITE_CARDS -> {
-                fastView = new FastWriteLearnView(id, mapName, category, Card.MAX_FAST_SLOTS, callbacks);
+                fastView = new FastWriteLearnView(id, mapName, category, Step.MAX_FAST_SLOTS, callbacks);
                 yield fastView;
             }
             default -> throw new RuntimeException("Kein View-Typ für Deck " + type);

@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import app.learn.anki.model.Card.Answer;
-import app.learn.anki.model.Card.Fast;
+import app.learn.anki.model.Step.Answer;
+import app.learn.anki.model.Step.Fast;
 
 /**
  * Der Stand eines laufenden {@link Fast}-Steps: welche Antwort schon saß, in welchem Feld sie steht
@@ -126,7 +126,7 @@ public class FastAnswers {
 		for (int slot = 0; slot < slotToAnswer.length; slot++)
 			if (slotToAnswer[slot] < 0)
 				freeSlots.add(slot);
-		for (int slot = slotToAnswer.length; slot < Card.MAX_FAST_SLOTS; slot++)
+		for (int slot = slotToAnswer.length; slot < Step.MAX_FAST_SLOTS; slot++)
 			freeSlots.add(slot);
 
 		for (int i = 0; i < open.size() && i < freeSlots.size(); i++)

@@ -8,28 +8,28 @@ import java.util.Map;
 import java.util.Set;
 
 import app.learn.anki.model.Card;
-import app.learn.anki.model.Card.Answer;
-import app.learn.anki.model.Card.AnswerOption;
+import app.learn.anki.model.Step.Answer;
+import app.learn.anki.model.Step.AnswerOption;
 import app.learn.anki.model.Card.Chunk;
-import app.learn.anki.model.Card.ClickMapElements;
-import app.learn.anki.model.Card.Collect;
-import app.learn.anki.model.Card.Fast;
+import app.learn.anki.model.Step.ClickMapElements;
+import app.learn.anki.model.Step.Collect;
+import app.learn.anki.model.Step.Fast;
 import app.learn.anki.model.Card.FixedStep;
-import app.learn.anki.model.Card.Image;
-import app.learn.anki.model.Card.Input;
+import app.learn.anki.model.Step.Image;
+import app.learn.anki.model.Step.Input;
 import app.learn.anki.model.WordLists;
-import app.learn.anki.model.Card.MC;
-import app.learn.anki.model.Card.MCPlus;
-import app.learn.anki.model.Card.MarkMapElements;
-import app.learn.anki.model.Card.Output;
-import app.learn.anki.model.Card.Pause;
-import app.learn.anki.model.Card.Role;
+import app.learn.anki.model.Step.MC;
+import app.learn.anki.model.Step.MCPlus;
+import app.learn.anki.model.Step.MarkMapElements;
+import app.learn.anki.model.Step.Output;
+import app.learn.anki.model.Step.Pause;
+import app.learn.anki.model.Step.Role;
 import app.learn.anki.model.Card.ShuffleBlock;
-import app.learn.anki.model.Card.SketchImage;
-import app.learn.anki.model.Card.SketchImageAdd;
-import app.learn.anki.model.Card.SketchImageFill;
-import app.learn.anki.model.Card.SketchImageMark;
-import app.learn.anki.model.Card.Step;
+import app.learn.anki.model.Step.SketchImage;
+import app.learn.anki.model.Step.SketchImageAdd;
+import app.learn.anki.model.Step.SketchImageFill;
+import app.learn.anki.model.Step.SketchImageMark;
+import app.learn.anki.model.Step;
 import app.learn.model.Deck;
 import app.shared.model.SketchColor;
 
@@ -235,8 +235,8 @@ class CardParser {
                 throw new RuntimeException("anyN und Hinweise gehen nicht zusammen: ohne Bindung gibt es kein Feld für den Hinweis");
         }
 
-        if (slots > Card.MAX_FAST_SLOTS)
-            throw new RuntimeException(slots + " Antwortfelder, erlaubt sind " + Card.MAX_FAST_SLOTS);
+        if (slots > Step.MAX_FAST_SLOTS)
+            throw new RuntimeException(slots + " Antwortfelder, erlaubt sind " + Step.MAX_FAST_SLOTS);
         if (!ordered)
             checkNoDuplicates(answers);
         checkStopWords(answers, stopWords);

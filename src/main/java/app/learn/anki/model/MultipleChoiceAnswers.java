@@ -4,8 +4,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import app.learn.anki.model.Card.AnswerOption;
-import app.learn.anki.model.Card.Role;
+import app.learn.anki.model.Step.AnswerOption;
+import app.learn.anki.model.Step.Role;
 
 /** Die für einen Step gezeigten Optionen — eingefrorene Reihenfolge, Rollen dieses Steps. */
 public class MultipleChoiceAnswers {

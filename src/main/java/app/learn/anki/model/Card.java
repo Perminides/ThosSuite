@@ -7,90 +7,12 @@ import java.util.Set;
 
 import app.learn.model.Deck;
 import app.learn.model.LearnStat;
-import app.shared.model.SketchColor;
 import app.shared.AppClock;
 
 /**
  * Aktueller Ansatz: Jede Karte gibt es genau 1x im Speicher!
  */
 public class Card {
-    public sealed interface Step permits Image, ClickMapElements, Output, Input, Collect, ChoiceStep, MarkMapElements, Pause, Fast,
-            SketchImage, SketchImageAdd, SketchImageMark, SketchImageFill {}
-
-    /** MC und MC+ teilen sich Optionen und Reihenfolge; der Typ trägt das Verhalten. */
-    public sealed interface ChoiceStep extends Step permits MC, MCPlus {
-        Set<AnswerOption> options();
-        List<String> orderHint();
-    }
-
-    /** So viele Antwortfelder passen höchstens auf den Schirm — gilt für jeden Skin gleich. */
-    public static final int MAX_FAST_SLOTS = 10;
-
-    // Die unterschiedlichen Steps
-    public record Image(String file) implements Step {}
-    public record ClickMapElements(Set<String> mandatory, Set<String> optional) implements Step {}
-    public record Output(String text) implements Step {}
-    /**
-     * Alle Antworten sind nötig, je mit ihren Schreibweisen; ein Stoppwort macht die Karte sofort falsch.
-     *
-     * <p>Mit Liste ({@code listName}) steht hier nur die Hauptform jeder Antwort. Ihre Schreibweisen und
-     * die Stoppwörter der Liste holt der Progress zur Laufzeit — sonst hinge an jeder Karte eine eigene
-     * Kopie der ganzen Liste. {@code tolerated} sind Wörter, die weder zählen noch bestraft werden.</p>
-     */
-    public record Input(List<List<String>> answers, List<String> tolerated, String listName,
-            List<String> stopWords) implements Step {
-        /** Die erste Schreibweise jeder Antwort — das steht beim Aufdecken im Feld. */
-        public String solutionText() {
-            List<String> firsts = new ArrayList<>();
-            for (List<String> variants : answers)
-                firsts.add(variants.get(0));
-            return String.join(", ", firsts);
-        }
-    }
-    /**
-     * Aus Vorschlägen sammeln, frei ändern, erst das Absenden wertet — ganz oder gar nicht. Die
-     * Vorschläge kommen aus der Wortliste, beim Einlesen aufgelöst. Die erste Schreibweise einer
-     * Antwort ist der Chip-Text. Tolerierte Wörter sind weder nötig noch falsch.
-     */
-    public record Collect(List<String> suggestions, List<List<String>> answers, List<String> tolerated) implements Step {}
-    public record MC(Set<AnswerOption> options, List<String> orderHint) implements ChoiceStep {}
-    public record MCPlus(Set<AnswerOption> options, List<String> orderHint) implements ChoiceStep {}
-    public record MarkMapElements(Set<String> shapes) implements Step {}
-    public record Pause() implements Step {}
-    /** Ein Stoppwort macht den Step sofort falsch; es belegt keines der Antwortfelder. */
-    public record Fast(int seconds, boolean ordered, int slots, List<Answer> answers,
-            List<String> stopWords) implements Step {}
-
-    /**
-     * Die drei Schritte einer Skizze: laden, eine Fläche hervorheben, eine Fläche färben.
-     *
-     * <p>Sie zeigen nur an und fragen nichts — gefragt wird daneben per MC. Getrennt, damit der
-     * Ablauf vollständig in der Zeile steht und keiner der Schritte etwas über seine Nachbarn
-     * wissen muss. {@code SketchImage} ist zugleich das Zurücksetzen: eine neu geladene Struktur
-     * ist wieder leer.</p>
-     */
-    public record SketchImage(String structure) implements Step {}
-    public record SketchImageAdd(String structure, int cell, double size, double offsetX,
-            double offsetY) implements Step {}
-    public record SketchImageMark(List<Integer> areas) implements Step {}
-    public record SketchImageFill(List<Integer> areas, SketchColor color) implements Step {}
-    
-    public record AnswerOption(String text, Role role) {}
-    public enum Role {
-        CORRECT, WRONG_ALWAYS_SHOWN, TOLERATED, TOLERATED_ALWAYS_SHOWN, DISTRACTOR_OPTIONAL;
-
-        /** Falsch, aber ohne Abbruch — gleich ob gelost oder immer sichtbar. */
-        public boolean tolerated() {
-            return this == TOLERATED || this == TOLERATED_ALWAYS_SHOWN;
-        }
-
-        /** Steht in jedem Fall in der Auswahl und wird nie weggelost. */
-        public boolean alwaysShown() {
-            return this == CORRECT || this == WRONG_ALWAYS_SHOWN || this == TOLERATED_ALWAYS_SHOWN;
-        }
-    }
-    public record Answer(String hint, List<String> variants) {} // Eine gesuchte Antwort: ihre Schreibvarianten und ein Hinweis, der bis zum Treffer im Feld steht.  
-
     /**
      * Ein Stück Karte: ein fester Schritt oder ein Block, dessen Segmente gegeneinander gewürfelt
      * werden. Die Karte hält ihre Stücke und nicht die fertige Folge — gewürfelt wird beim Abrufen,
@@ -154,8 +76,8 @@ public class Card {
 
 	/** Die Schritte, bei denen die Karte etwas von mir will. Alles andere zeigt nur an. */
 	private static boolean expectsInput(Step step) {
-		return step instanceof ChoiceStep || step instanceof Input || step instanceof Collect
-				|| step instanceof ClickMapElements || step instanceof Fast;
+		return step instanceof Step.ChoiceStep || step instanceof Step.Input || step instanceof Step.Collect
+				|| step instanceof Step.ClickMapElements || step instanceof Step.Fast;
 	}
 
 	/** Ob in dieser Folge überhaupt irgendwo nach Input gefragt wird. */

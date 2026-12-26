@@ -14,23 +14,23 @@ import java.util.Set;
 import app.learn.anki.model.Card;
 import app.learn.anki.model.FastAnswers;
 import app.learn.anki.model.MultipleChoiceAnswers;
-import app.learn.anki.model.Card.AnswerOption;
-import app.learn.anki.model.Card.ChoiceStep;
-import app.learn.anki.model.Card.ClickMapElements;
-import app.learn.anki.model.Card.Collect;
-import app.learn.anki.model.Card.Fast;
-import app.learn.anki.model.Card.Image;
-import app.learn.anki.model.Card.Input;
-import app.learn.anki.model.Card.MCPlus;
-import app.learn.anki.model.Card.Role;
-import app.learn.anki.model.Card.MarkMapElements;
-import app.learn.anki.model.Card.Output;
-import app.learn.anki.model.Card.Pause;
-import app.learn.anki.model.Card.SketchImage;
-import app.learn.anki.model.Card.SketchImageAdd;
-import app.learn.anki.model.Card.SketchImageFill;
-import app.learn.anki.model.Card.SketchImageMark;
-import app.learn.anki.model.Card.Step;
+import app.learn.anki.model.Step.AnswerOption;
+import app.learn.anki.model.Step.ChoiceStep;
+import app.learn.anki.model.Step.ClickMapElements;
+import app.learn.anki.model.Step.Collect;
+import app.learn.anki.model.Step.Fast;
+import app.learn.anki.model.Step.Image;
+import app.learn.anki.model.Step.Input;
+import app.learn.anki.model.Step.MCPlus;
+import app.learn.anki.model.Step.Role;
+import app.learn.anki.model.Step.MarkMapElements;
+import app.learn.anki.model.Step.Output;
+import app.learn.anki.model.Step.Pause;
+import app.learn.anki.model.Step.SketchImage;
+import app.learn.anki.model.Step.SketchImageAdd;
+import app.learn.anki.model.Step.SketchImageFill;
+import app.learn.anki.model.Step.SketchImageMark;
+import app.learn.anki.model.Step;
 import app.learn.anki.repository.WordListRepository;
 import app.shared.AppClock;
 import app.shared.Log;
@@ -57,7 +57,7 @@ public class CardProgress {
 	private final SessionPresenter presenter;
 	private final Card card;
 	/** Die laufende Liste — nach einem Fehler der Abspann statt der Karte. */
-	private List<Card.Step> steps;
+	private List<Step> steps;
 	private final SessionProgress sessionProgress;
 
 	private Phase phase = Phase.PLAYING;
@@ -681,12 +681,12 @@ public class CardProgress {
 	}
 
 	private boolean requiresUserInput(Step step) {
-	    return step instanceof Card.Input
-	        || step instanceof Card.Collect
-	        || step instanceof Card.ChoiceStep
-	        || step instanceof Card.ClickMapElements
-	        || step instanceof Card.Pause
-	        || step instanceof Card.Fast;
+	    return step instanceof Step.Input
+	        || step instanceof Step.Collect
+	        || step instanceof Step.ChoiceStep
+	        || step instanceof Step.ClickMapElements
+	        || step instanceof Step.Pause
+	        || step instanceof Step.Fast;
 	}
 
 	// ========================================
