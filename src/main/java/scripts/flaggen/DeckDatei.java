@@ -21,6 +21,24 @@ final class DeckDatei {
 
 	private DeckDatei() {}
 
+	/** Was gerade in beiden Dateien steht; {@code null}, wo es die Datei nicht gibt. */
+	static Map<Path, byte[]> inhalt() throws IOException {
+		Map<Path, byte[]> result = new LinkedHashMap<>();
+		for (Path datei : List.of(DECK, LISTEN))
+			result.put(datei, Files.exists(datei) ? Files.readAllBytes(datei) : null);
+		return result;
+	}
+
+	/** Schreibt einen Stand aus {@link #inhalt} zurück. */
+	static void stelleWiederHer(Map<Path, byte[]> stand) throws IOException {
+		for (Map.Entry<Path, byte[]> datei : stand.entrySet()) {
+			if (datei.getValue() == null)
+				Files.deleteIfExists(datei.getKey());
+			else
+				Files.write(datei.getKey(), datei.getValue());
+		}
+	}
+
 	/**
 	 * Die Deck-Datei entsteht komplett neu, nach Id sortiert. Was nicht aus dem Blatt kommt, überlebt
 	 * den Lauf nicht — handgeschriebene Zusatzfragen gehören in die zweite Deck-Datei. Deshalb steht

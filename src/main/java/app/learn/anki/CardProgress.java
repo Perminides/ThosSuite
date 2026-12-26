@@ -31,6 +31,7 @@ import app.learn.anki.model.Card.SketchImageAdd;
 import app.learn.anki.model.Card.SketchImageFill;
 import app.learn.anki.model.Card.SketchImageMark;
 import app.learn.anki.model.Card.Step;
+import app.learn.anki.repository.WordListRepository;
 import app.shared.AppClock;
 import app.shared.Log;
 import app.shared.model.CollectChip;
@@ -283,7 +284,7 @@ public class CardProgress {
 			for (String variant : answer)
 				if (variant.toLowerCase().startsWith(typed))
 					return false;
-		return sessionProgress.wordLists().contains(input.listName(), typed);
+		return WordListRepository.getInstance().getWordLists().contains(input.listName(), typed);
 	}
 
 	/** Lösung ins Feld, Karte falsch, Pause — für ESC und für ein getipptes Stoppwort. */

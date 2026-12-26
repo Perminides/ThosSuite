@@ -46,19 +46,12 @@ import app.shared.model.SketchColor;
  * <p>Maßgeblich für {@code Deck-Syntax.md}: ändert sich {@link #parseStep}, ändert sich das
  * Dokument.</p>
  */
-public class CardParser {
-
-	/** Ohne Wortlisten — ein Step mit Liste bricht dann ab. Für Aufrufer, die keine Listen laden. */
-	public static Card parse(Deck deck, List<String> csvTokens) {
-		return parse(deck, csvTokens, WordLists.leer());
-	}
+class CardParser {
 
 	/**
 	 * Eine an {@code ;} zerlegte Zeile: id, Bemerkung, Labels, danach die Steps.
-	 * Die Wortlisten (Name → Einträge mit ihren Schreibweisen) brauchen Collect und Input mit Liste.
-	 * Ist public weil sie aus scripts aufgerufen wird. Ja, etwas unschön...
 	 */
-	public static Card parse(Deck deck, List<String> csvTokens, WordLists wordLists) {
+	static Card parse(Deck deck, List<String> csvTokens) {
 		int id = Integer.parseInt(csvTokens.get(0));
 		String remark = csvTokens.get(1).trim();
 		Set<String> labels = splitAndTrim(csvTokens.get(2));
@@ -118,7 +111,7 @@ public class CardParser {
 				}
 
 				if (!s.isEmpty()) {
-					Step step = parseStep(s, wordLists);
+					Step step = parseStep(s);
 					if (inOnFail)
 						onFail.add(step);
 					else if (segments == null)
@@ -139,7 +132,7 @@ public class CardParser {
 	}
 
     // --- Parsing eines einzelnen Step-Strings (ohne Marker) ---
-    private static Step parseStep(String s, WordLists wordLists) {
+    private static Step parseStep(String s) {
         String[] p = s.split(":", 2);
         String kind = p[0];
         String body = p.length > 1 ? p[1] : "";
@@ -147,8 +140,8 @@ public class CardParser {
         return switch (kind) {
             case "Image" -> new Image(body);
             case "Output"  -> new Output(body);
-            case "Input"  -> parseInput(body, wordLists);
-            case "Collect" -> parseCollect(body, wordLists);
+            case "Input"  -> parseInput(body);
+            case "Collect" -> parseCollect(body);
             case "MC"    -> parseMc(body, false);
             case "MC+"   -> parseMc(body, true);
             case "Click" -> parseClick(body);
@@ -432,7 +425,8 @@ public class CardParser {
      * <p>Antworten und Toleriertes müssen dann in der Liste stehen; ihre Schreibweisen kommen von dort
      * (siehe {@link #ausListe}).</p>
      */
-    private static Step parseInput(String body, WordLists wordLists) {
+    private static Step parseInput(String body) {
+        WordLists wordLists = WordListRepository.getInstance().getWordLists();
         List<String> head = splitUnescaped(body, ':');
         String name = null;
         if (head.size() > 1) {
@@ -458,7 +452,7 @@ public class CardParser {
             if (variants.isEmpty())
                 throw new RuntimeException("Input: Antwort ohne Text: " + body);
             if (name != null && !stop)
-                variants = ausListe(variants, wordLists, name, "Input", body);
+                variants = ausListe(variants, name, "Input", body);
             if (stop)
                 stopWords.addAll(variants);
             else if (tolerated)
@@ -502,7 +496,8 @@ public class CardParser {
 	 * <p>Die Liste ist Pflicht — ohne sie gäbe es nichts zu wählen. Getrennt wird nur am ersten
 	 * {@code :}, Antworten dürfen selbst einen tragen.</p>
 	 */
-	private static Step parseCollect(String body, WordLists wordLists) {
+	private static Step parseCollect(String body) {
+		WordLists wordLists = WordListRepository.getInstance().getWordLists();
 		String[] p = body.split(":", 2);
 		if (p.length < 2)
 			throw new RuntimeException("Collect braucht eine Liste — Collect:<liste>:<antworten>: " + body);
@@ -524,7 +519,7 @@ public class CardParser {
 			List<String> variants = parseVariants(tilde ? part.substring(1) : part);
 			if (variants.isEmpty())
 				throw new RuntimeException("Collect: Antwort ohne Text: " + body);
-			variants = ausListe(variants, wordLists, liste, "Collect", body);
+			variants = ausListe(variants, liste, "Collect", body);
 			if (tilde)
 				tolerated.addAll(variants);
 			else
@@ -545,9 +540,8 @@ public class CardParser {
 	 * Hauptform der Liste, oder trägt der Eintrag eine weitere Schreibweise der Karte nicht, bricht das
 	 * Laden ab — sonst entstünde still eine Antwort, die niemand tippen kann.</p>
 	 */
-	private static List<String> ausListe(List<String> variants, WordLists wordLists, String name,
-			String step, String body) {
-		List<String> entry = wordLists.entryFor(name, variants.get(0));
+	private static List<String> ausListe(List<String> variants, String name, String step, String body) {
+		List<String> entry = WordListRepository.getInstance().getWordLists().entryFor(name, variants.get(0));
 		if (entry == null)
 			throw new RuntimeException(step + ": '" + variants.get(0) + "' ist keine Hauptform der Liste '"
 					+ name + "': " + body);

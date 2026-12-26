@@ -44,11 +44,6 @@ public final class WordLists {
 		entries = Map.copyOf(copy);
 	}
 
-	/** Leer — für Aufrufer, die ohne Listen auskommen; eine Karte mit Liste bricht dann ab. */
-	public static WordLists leer() {
-		return new WordLists(Map.of());
-	}
-
 	public boolean knowsList(String list) {
 		return entries.containsKey(list);
 	}

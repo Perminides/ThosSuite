@@ -18,9 +18,9 @@ import java.util.TreeMap;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
-import app.learn.anki.model.WordLists;
-import app.learn.anki.repository.CardParser;
+import app.learn.anki.repository.DeckRepository;
 import app.learn.model.Deck;
+import app.shared.Config;
 
 /**
  * Erzeugt aus dem Systematik-Blatt die Zeilen des Flaggen-Decks.
@@ -33,16 +33,17 @@ import app.learn.model.Deck;
  * <p>Aufruf: {@code java scripts.flaggen.FlagDeckGenerator [--offline] [--trocken]}. Erzeugt wird
  * jede Zeile des Blatts; die Deck-Datei entsteht dabei <b>vollständig neu</b> und
  * nach Id sortiert — was nicht aus dem Blatt kommt, überlebt den Lauf nicht. Handgeschriebene
- * Zusatzfragen gehören deshalb in die zweite Deck-Datei. Mit {@code --trocken} wird nur geprüft und
- * nichts geschrieben.</p>
+ * Zusatzfragen gehören deshalb in die zweite Deck-Datei. Mit {@code --trocken} wird nichts
+ * geschrieben, dann entfällt auch die Prüfung durch den Parser.</p>
  *
  * <p>Zu den Namen im Paket: Englisch heißt, was von außen aufgerufen wird — dieser Generator,
  * {@link FlagSheetCheck} und das {@link FlagSheet} darunter. Alles, was nur hier drinnen vorkommt,
  * heißt deutsch wie die Begriffe im Blatt: {@link Flaggenkarte}, {@link Zeile}, {@link Antworten}.</p>
  *
- * <p>Jede erzeugte Zeile läuft durch zwei Prüfungen: durch den echten {@link CardParser}, und
- * durch einen Flächenlauf ({@link Skizzen#check}), der mitzählt, wie viele Flächen die Skizze zu
- * jedem Zeitpunkt hat.</p>
+ * <p>Geprüft wird zweimal. Vor dem Schreiben zählt ein Flächenlauf ({@link Skizzen#check}) mit, wie
+ * viele Flächen die Skizze zu jedem Zeitpunkt hat. Nach dem Schreiben wird das ganze Flaggen-Deck so
+ * geladen, wie die Suite es tut, samt der handgeschriebenen Karten. Scheitert das, stehen die alten
+ * Dateien wieder da.</p>
  */
 public class FlagDeckGenerator {
 
@@ -105,7 +106,7 @@ public class FlagDeckGenerator {
 		for (List<String> row : sheet.flags()) {
 			generator.generate(generated, new Zeile(sheet, row, generator.missing));
 		}
-		System.out.println(generated.size() + " Karten erzeugt und geprüft");
+		System.out.println(generated.size() + " Karten erzeugt");
 		generator.missing.forEach(file -> System.out.println("  ! Flaggenbild fehlt: " + file));
 		generator.laender.hinweise().forEach(hinweis -> System.out.println("  ~ " + hinweis));
 
@@ -113,8 +114,22 @@ public class FlagDeckGenerator {
 			generated.values().forEach(System.out::println);
 			return;
 		}
-		DeckDatei.write(generated);
-		DeckDatei.writeWordLists(generator.laender.wordLists(), generator.laender.stopwoerter());
+		Map<Path, byte[]> vorher = DeckDatei.inhalt();
+		try {
+			DeckDatei.write(generated);
+			DeckDatei.writeWordLists(generator.laender.wordLists(), generator.laender.stopwoerter());
+			ladeWieDieSuite();
+		} catch (Exception e) {
+			DeckDatei.stelleWiederHer(vorher);
+			throw new RuntimeException("Abgebrochen, Deck-Datei und Wortlisten sind wieder auf dem alten Stand", e);
+		}
+	}
+
+	/** Liest das Flaggen-Deck aus den Dateien, mit den Wortlisten von der Platte. Eine unlesbare Karte wirft. */
+	private static void ladeWieDieSuite() {
+		Config.init(DATA.getParent().toString());
+		int karten = new DeckRepository().getAllCards(Deck.FLAG_CARDS).size();
+		System.out.println(karten + " Karten gelesen wie in der Suite, samt der handgeschriebenen");
 	}
 
 	/**
@@ -129,22 +144,12 @@ public class FlagDeckGenerator {
 				int id = typ.block() + z.id();
 				Kartenbauer k = new Kartenbauer(id, z.remark(), typ.label());
 				typ.bau().accept(z, k);
-				check(k.steps());
+				skizzen.check(k.steps());
 				if (generated.put(id, String.join(";", k.steps())) != null)
 					throw new RuntimeException("die Id " + id + " gibt es zweimal");
 			}
 		} catch (RuntimeException e) {
 			throw new RuntimeException(z.land() + " (Id " + z.id() + "): " + e.getMessage(), e);
 		}
-	}
-
-	/** Der echte Parser und ein Flächenlauf — beide finden anderes. */
-	private void check(List<String> steps) {
-		try {
-			CardParser.parse(Deck.FLAG_CARDS, steps, new WordLists(laender.wordLists()));
-		} catch (RuntimeException e) {
-			throw new RuntimeException("die erzeugte Zeile ist nicht lesbar", e);
-		}
-		skizzen.check(steps);
 	}
 }
