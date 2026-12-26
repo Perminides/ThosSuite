@@ -12,7 +12,8 @@ public enum StatisticsItem {
 
 	DASHBOARD("Dashboard"),
 	ACTIVITY("Aktivität"),
-	ALCOHOL("Alkohol");
+	ALCOHOL("Alkohol"),
+	HARD_CARDS("Schwerste Karten");
 
 	private final String label;
 

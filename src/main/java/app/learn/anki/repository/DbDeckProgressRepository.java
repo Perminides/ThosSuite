@@ -132,6 +132,30 @@ class DbDeckProgressRepository {
 		    }
 		}
 		
+		/**
+		 * Wie oft jede Karte dieses Decks seit einem Tag falsch war. Karten ohne Fehler fehlen.
+		 *
+		 * <p>Der Zeitraum hängt am {@code played_timestamp}: {@code played_day} ist bei alten Zeilen leer.</p>
+		 */
+		Map<Integer, Integer> countMistakesSince(Deck type, LocalDate since) {
+		    Connection conn = DB.getConnection();
+		    String sql = "select card_id, count(*) "
+		            + "from card_log "
+		            + "where deck = '" + type.getId() + "' "
+		            + "and correct_flag = 0 "
+		            + "and played_timestamp >= '" + since + "' "
+		            + "group by card_id";
+		    Map<Integer, Integer> result = new HashMap<>();
+		    try (Statement statement = conn.createStatement();
+		         ResultSet rs = statement.executeQuery(sql)) {
+		        while (rs.next())
+		            result.put(rs.getInt(1), rs.getInt(2));
+		    } catch (SQLException e) {
+		        throw new RuntimeException("Problem beim Zählen der Fehler je Karte", e);
+		    }
+		    return result;
+		}
+
 		int getNoOfLearnedCards() {
 			Connection conn = DB.getConnection();
 		    String sql = "select count(*) "

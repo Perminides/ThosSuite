@@ -1,5 +1,6 @@
 package app.learn.anki.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -45,6 +46,10 @@ public class DeckRepository {
 		return db.getNewLearnedToday(type);
 	}
 	
+	public Map<Integer, Integer> countMistakesSince(Deck type, LocalDate since) {
+		return db.countMistakesSince(type, since);
+	}
+
 	public int getNoOfLearnedCards() {
 		return db.getNoOfLearnedCards();
 	}

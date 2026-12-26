@@ -113,6 +113,7 @@ public abstract class Skin extends SkinProperties {
 		borderMediumComponent = borderMediumComponent.withFallbackColor(borderColor);
 		borderBigComponent = borderBigComponent.withFallbackColor(borderColor);
 		textActiveComponentColor = textActiveComponentColor == null ? textColor : textActiveComponentColor;
+		markedTextColor = markedTextColor == null ? textActiveComponentColor : markedTextColor;
 		dashBoardTileTopFontSize = dashBoardTileTopFontSize == null ? (int)font.getSize()*4 : dashBoardTileTopFontSize;
 		dashBoardTileBottomFontSize = dashBoardTileBottomFontSize == null ? (int)font.getSize() : dashBoardTileBottomFontSize;
 		displayTextHistoryBgColor = displayTextHistoryBgColor == null ? displayTextBgColor : displayTextHistoryBgColor;
@@ -184,6 +185,7 @@ public abstract class Skin extends SkinProperties {
 	    addCardListStyles(css);
 	    addDiaryViewerStyles(css);
 	    addMovieViewerStyles(css);
+	    addHardCardsStyles(css);
 	    
 	    return css.build(); // Hier kommt sauberes CSS raus: ".rule { color: #fff; }"
 	}
@@ -814,6 +816,7 @@ public abstract class Skin extends SkinProperties {
 	       .ring(activeBorderColor, activeBorderWidth)
 	       .end();
 	    builder.rule(".my-mc-button:marked:hover", "-fx-background-color", UiUtils.contrastingShade(markedColor, 20));
+	    builder.rule(".my-mc-button:marked .text", "-fx-fill", markedTextColor);
 
 	    // Ergebnis in zwei Dosierungen: ohne mcResultBorderWidth färbt sich die ganze Fläche in der
 	    // Signalfarbe, mit ihm trägt ein Ring sie und die Fläche wird nur zu mcResultTintPercent
@@ -1423,6 +1426,14 @@ public abstract class Skin extends SkinProperties {
 	    //css.rule(".movie-comment-popup .text", "-fx-fill", textColor);
 	}
 	
+	private void addHardCardsStyles(CssBuilder css) {
+	    css.rule(".hard-cards-root", "-fx-padding", font.getSize() + "px");
+	    css.rule(".hard-cards-content", "-fx-spacing", font.getSize() + "px");
+	    css.rule(".hard-cards-side", "-fx-spacing", font.getSize() * 0.8 + "px");
+	    css.rule(".hard-cards-choice:chosen", "-fx-background-color", markedColor); // wie ein angekreuzter MC-Knopf
+	    css.rule(".hard-cards-choice:chosen .text", "-fx-fill", markedTextColor);
+	}
+
 	private static class CssBuilder {
 	    private final StringBuilder sb = new StringBuilder();
 	    private boolean insideBlock = false;

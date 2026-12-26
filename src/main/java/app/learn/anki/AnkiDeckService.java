@@ -2,6 +2,7 @@ package app.learn.anki;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -12,12 +13,14 @@ import java.util.Set;
 import app.learn.MapService;
 import app.learn.anki.model.Card;
 import app.learn.anki.model.AnkiLearnSessionInfo;
+import app.learn.anki.model.HardCard;
 import app.learn.anki.repository.DeckRepository;
 import app.learn.anki.repository.PlayedCardData;
 import app.learn.model.Deck;
 import app.learn.model.MapType;
 import app.learn.model.DeckCategory;
 import app.learn.model.LearnSessionInfo;
+import app.shared.AppClock;
 import app.shared.Config;
 
 /**
@@ -26,6 +29,8 @@ import app.shared.Config;
  */
 public class AnkiDeckService {
 			
+	private static final int MAX_HARD_CARDS = 50;
+
 	private final DeckRepository repo;
 	private final Map<Deck,List<Card>> allCards;
 	private final Map<Deck,Map<Integer, Card>> dueCards;
@@ -136,6 +141,29 @@ public class AnkiDeckService {
 			if (card.isNew())
 				count++;
 		return count;
+	}
+
+	/**
+	 * Die Karten des Decks mit den meisten Fehlern, höchstens {@link #MAX_HARD_CARDS}. Bei Gleichstand
+	 * zuerst das niedrigere Level. Karten ohne Fehler sind nicht dabei.
+	 *
+	 * @param lastYearOnly nur Fehler der letzten zwölf Monate zählen statt aller
+	 */
+	public List<HardCard> getHardestCards(Deck type, boolean lastYearOnly) {
+		Map<Integer, Integer> lastYear = lastYearOnly
+				? repo.countMistakesSince(type, AppClock.LEARN_DAY.minusYears(1)) : Map.of();
+		List<HardCard> result = new ArrayList<>();
+		for (Card card : allCards.get(type)) {
+			if (card.isNew())
+				continue;
+			int mistakes = lastYearOnly
+					? lastYear.getOrDefault(card.getId(), 0) : card.getLearnStat().getWrongCount();
+			if (mistakes > 0)
+				result.add(new HardCard(card, mistakes));
+		}
+		result.sort(Comparator.comparingInt(HardCard::mistakes).reversed()
+				.thenComparingInt(hard -> hard.card().getLearnStat().getCurrentLevel()));
+		return List.copyOf(result.subList(0, Math.min(MAX_HARD_CARDS, result.size())));
 	}
 
 	public Set<String> getAvailableLabels(Deck type) {

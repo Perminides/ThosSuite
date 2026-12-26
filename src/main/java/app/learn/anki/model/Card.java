@@ -120,6 +120,10 @@ public class Card {
 	 * Die Schritte eines Durchgangs. Shuffle-Blöcke werden dabei frisch gewürfelt
 	 */
 	public List<Step> getSteps() {
+		return collectSteps(true);
+	}
+
+	private List<Step> collectSteps(boolean shuffle) {
 		List<Step> out = new ArrayList<>();
 		for (Chunk chunk : chunks) {
 			if (chunk instanceof FixedStep fixed) {
@@ -127,11 +131,77 @@ public class Card {
 				continue;
 			}
 			List<List<Step>> segments = new ArrayList<>(((ShuffleBlock) chunk).segments());
-			Collections.shuffle(segments);
+			if (shuffle)
+				Collections.shuffle(segments);
 			for (List<Step> segment : segments)
 				out.addAll(segment);
 		}
 		return List.copyOf(out);
+	}
+
+	/**
+	 * Eine Zeile, an der man die Karte in einer Liste wiedererkennt. Bei den Flaggen Land und Fragetyp,
+	 * sonst die erste Frage mit ihrer Antwort. Eine Klickfrage steht ohne Antwort da, denn die wäre nur
+	 * der Name einer Form; dafür steht der Name des Bildes davor, falls eines gezeigt wird. Wo kein Text
+	 * steht, bleibt der Bildname allein.
+	 */
+	public String getStatisticText() {
+		if (deck == Deck.FLAG_CARDS)
+			return remark + " · " + String.join(", ", labels);
+
+		String text = null;
+		String image = null;
+		for (Step step : collectSteps(false)) {
+			String answer = null;
+			switch (step) {
+				case Step.Output output -> text = output.text().isBlank() ? text : withoutTags(output.text());
+				case Step.Image i -> image = image == null ? withoutExtension(i.file()) : image;
+				case Step.Input input -> answer = input.solutionText();
+				case Step.Collect collect -> answer = firstVariants(collect.answers());
+				case Step.ChoiceStep choice -> answer = correctOptions(choice);
+				case Step.Fast fast -> answer = fastAnswers(fast);
+				case Step.ClickMapElements _ -> {
+					if (text != null)
+						return image == null ? text : image + " · " + text;
+				}
+				default -> {}
+			}
+			if (answer != null)
+				return text == null ? answer : text + " → " + answer;
+		}
+		if (text != null)
+			return text;
+		return image != null ? image : "Karte " + id;
+	}
+
+	private static String withoutExtension(String file) {
+		return file.replaceAll("\\.\\w+$", "").trim();
+	}
+
+	private static String withoutTags(String text) {
+		return text.replaceAll("(?i)<br\\s*/?>", " ").replaceAll("(?i)</?[bi]>", "").trim();
+	}
+
+	private static String firstVariants(List<List<String>> answers) {
+		List<String> firsts = new ArrayList<>();
+		for (List<String> variants : answers)
+			firsts.add(variants.get(0));
+		return String.join(", ", firsts);
+	}
+
+	private static String correctOptions(Step.ChoiceStep choice) {
+		List<String> correct = new ArrayList<>();
+		for (Step.AnswerOption option : choice.options())
+			if (option.role() == Step.Role.CORRECT)
+				correct.add(option.text());
+		return String.join(", ", correct);
+	}
+
+	private static String fastAnswers(Step.Fast fast) {
+		List<String> firsts = new ArrayList<>();
+		for (Step.Answer answer : fast.answers())
+			firsts.add(answer.variants().get(0));
+		return String.join(", ", firsts);
 	}
 
 	/**

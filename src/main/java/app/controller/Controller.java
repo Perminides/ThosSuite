@@ -19,6 +19,7 @@ import app.learn.ImageScaler;
 import app.learn.anki.AnkiDeckService;
 import app.learn.anki.AnkiDeckSession;
 import app.learn.anki.AnkiPlaySetup;
+import app.learn.anki.HardCardsScreen;
 import app.learn.anki.model.AnkiLearnSessionInfo;
 import app.learn.anki.model.Card;
 import app.learn.model.Deck;
@@ -227,12 +228,7 @@ public class Controller{
 	        List<Card> cards = AnkiPlaySetup.show(deckType, ankiDeckService); // Läuft im Menü-Kontext, bevor eine Session existiert — ob überhaupt gespielt wird, entscheidet sich hier.
 	        if (cards == null) return;
 
-	        requestSessionSwitch(() -> {
-	            // Session starten
-	            currentScreen = AnkiDeckSession.forFreePlay(cards, this::sessionEnded, ankiDeckService, deckType);
-	            mainWindow.showScreenView(currentScreen.getView());
-	            currentScreen.start();
-	        });
+	        startFreePlay(deckType, cards);
 	    }
 	    case RegionPlayItem _ -> {
 	        RegionPlaySelection selection = RegionPlaySetup.show(regionDeckService); // Läuft im Menü-Kontext, bevor eine Session existiert — ob überhaupt gespielt wird, entscheidet sich hier.
@@ -248,12 +244,21 @@ public class Controller{
 	    }
 	}
 
+	private void startFreePlay(Deck deckType, List<Card> cards) {
+	    requestSessionSwitch(() -> {
+	        currentScreen = AnkiDeckSession.forFreePlay(cards, this::sessionEnded, ankiDeckService, deckType);
+	        mainWindow.showScreenView(currentScreen.getView());
+	        currentScreen.start();
+	    });
+	}
+
 	public void onStatisticsMenuItemSelected(StatisticsItem item) {
 	    requestSessionSwitch(() -> {
 	        currentScreen = switch (item) {
 	            case DASHBOARD -> new DashboardScreen(ankiDeckService);
 	            case ACTIVITY  -> new ActivityStatisticsScreen();
 	            case ALCOHOL   -> new AlcStatisticsScreen();
+	            case HARD_CARDS -> new HardCardsScreen(ankiDeckService, this::startFreePlay);
 	        };
 	        mainWindow.showScreenView(currentScreen.getView());
 	        currentScreen.start();
