@@ -32,6 +32,7 @@ VORGABE = {
     "borderMediumComponent": "Pflicht", "borderBigComponent": "Pflicht",
     "font": "Pflicht", "smallFont": "Pflicht",
     "textActiveComponentColor": "← textColor",
+    "markedTextColor": "← textActiveComponentColor",
     "playFieldBackground": "← menuBarBackground",
     "menuBarHoverBackground": "← contrastingShade(menuBarBackground, 20)",
     "borderShapeColor": "← borderColor",

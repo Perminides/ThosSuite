@@ -62,6 +62,7 @@ public abstract class SkinProperties {
 	protected Color incorrectTextColor; // Fürs Textfeld natürlich
 	protected Color mcIncorrectTextColor;
 	protected Color mcCorrectTextColor;
+	protected Color markedTextColor; // Schrift auf markedColor; default = textActiveComponentColor
 
 	/** Für MC, Deutschlandkarte, Welt **/ 
 	protected Color incorrectColor;  
