@@ -504,7 +504,7 @@ class CardParser {
 		String liste = p[0].trim();
 		if (!wordLists.knowsList(liste))
 			throw new RuntimeException("Collect: unbekannte Liste '" + liste + "', bekannt sind " + wordLists.listNames());
-		List<String> suggestions = wordLists.mainForms(liste); // vorgeschlagen wird die Hauptform
+		List<List<String>> suggestions = wordLists.entriesOf(liste); // gesucht in allen Schreibweisen, gezeigt die Hauptform
 		body = p[1];
 
 		List<List<String>> answers = new ArrayList<>();
@@ -527,7 +527,7 @@ class CardParser {
 		}
 		if (answers.isEmpty())
 			throw new RuntimeException("Collect ohne Antwort: " + body);
-		return new Collect(List.copyOf(suggestions), List.copyOf(answers), List.copyOf(tolerated));
+		return new Collect(suggestions, List.copyOf(answers), List.copyOf(tolerated));
 	}
 
 	/**

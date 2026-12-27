@@ -40,10 +40,10 @@ public sealed interface Step {
     }
     /**
      * Aus Vorschlägen sammeln, frei ändern, erst das Absenden wertet — ganz oder gar nicht. Die
-     * Vorschläge kommen aus der Wortliste, beim Einlesen aufgelöst. Die erste Schreibweise einer
-     * Antwort ist der Chip-Text. Tolerierte Wörter sind weder nötig noch falsch.
+     * Vorschläge sind die Einträge der Wortliste, beim Einlesen aufgelöst: Gefunden wird jede
+     * Schreibweise, die erste ist der Chip-Text. Tolerierte Wörter sind weder nötig noch falsch.
      */
-    record Collect(List<String> suggestions, List<List<String>> answers, List<String> tolerated) implements Step {}
+    record Collect(List<List<String>> suggestions, List<List<String>> answers, List<String> tolerated) implements Step {}
     record MC(Set<AnswerOption> options, List<String> orderHint) implements ChoiceStep {}
     record MCPlus(Set<AnswerOption> options, List<String> orderHint) implements ChoiceStep {}
     record MarkMapElements(Set<String> shapes) implements Step {}

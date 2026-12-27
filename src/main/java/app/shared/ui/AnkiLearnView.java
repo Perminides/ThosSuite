@@ -88,7 +88,7 @@ public abstract class AnkiLearnView {
 
 	private Rectangle2D questionBounds;
 	private CollectChipPane collectChips;
-	private List<String> collectSuggestions = List.of();
+	private List<List<String>> collectSuggestions = List.of(); // je Eintrag seine Schreibweisen, Hauptform vorn
 	private double collectGap;
 	private String newestChip;
 	// Die letzte Übernahme: Backspace direkt danach holt den getippten Text zurück
@@ -267,7 +267,7 @@ public abstract class AnkiLearnView {
 		disableMcPanel();
 	}
 
-	public void askCollect(List<String> suggestions) {
+	public void askCollect(List<List<String>> suggestions) {
 		setSubmitActive(false);
 		setMapActive(false);
 		disableMcPanel();
@@ -372,11 +372,11 @@ public abstract class AnkiLearnView {
 
 	// ===== Sammeln (Collect) =====
 
-	private void startCollect(List<String> suggestions) {
+	private void startCollect(List<List<String>> suggestions) {
 		if (inputField == null)
 			throw new RuntimeException("Collect braucht eine Lernform mit Eingabefeld");
 		collectSuggestions = List.copyOf(suggestions);
-		inputField.setAllItems(collectSuggestions);
+		inputField.setAllEntries(collectSuggestions);
 		inputField.setActive(true);
 		collectChips.setChips(List.of());
 		collectChips.setVisible(true);
@@ -393,11 +393,11 @@ public abstract class AnkiLearnView {
 		Set<String> taken = new HashSet<>();
 		for (CollectChip chip : chips)
 			taken.add(chip.text());
-		List<String> remaining = new ArrayList<>();
-		for (String word : collectSuggestions)
-			if (!taken.contains(word))
-				remaining.add(word);
-		inputField.setAllItems(remaining);
+		List<List<String>> remaining = new ArrayList<>();
+		for (List<String> entry : collectSuggestions)
+			if (!taken.contains(entry.get(0)))
+				remaining.add(entry);
+		inputField.setAllEntries(remaining);
 	}
 
 	/** Ohne Vorschläge, ohne Chips, volle Fragefeld-Höhe — das Feld ist wieder ein gewöhnliches Eingabefeld. */
@@ -405,7 +405,7 @@ public abstract class AnkiLearnView {
 		if (inputField == null)
 			return;
 		collectSuggestions = List.of();
-		inputField.setAllItems(collectSuggestions);
+		inputField.setAllEntries(collectSuggestions);
 		collectChips.setChips(List.of());
 		collectChips.setVisible(false);
 		newestChip = null;

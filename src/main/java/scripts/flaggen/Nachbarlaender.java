@@ -1,11 +1,9 @@
 package scripts.flaggen;
 
-import java.text.Collator;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -16,8 +14,7 @@ import java.util.TreeSet;
  *
  * <p>Generator und {@link FlagSheetCheck} lesen sie beide hierüber, damit die Regeln nur einmal
  * dastehen. Die wichtigste: Die Spalte ist in sich geschlossen. Jeder genannte Nachbar hat selbst
- * eine gefüllte Zeile und nennt das Land zurück, mit demselben {@code ~}. Erst dann ist die
- * Vereinigung aller Nennungen genau die Menge der gefüllten Zeilen — und die wird zur Wortliste.</p>
+ * eine gefüllte Zeile und nennt das Land zurück, mit demselben {@code ~}.</p>
  */
 final class Nachbarlaender {
 
@@ -102,12 +99,5 @@ final class Nachbarlaender {
 	/** Die Nachbarn eines Landes; leer, wenn die Zelle leer ist. */
 	List<Nachbar> von(String land) {
 		return perLand.getOrDefault(land, List.of());
-	}
-
-	/** Die Wortliste: alle gefüllten Zeilen, alphabetisch — nach der Prüfung dieselben wie alle Nennungen. */
-	List<String> wortliste() {
-		List<String> liste = new ArrayList<>(perLand.keySet());
-		liste.sort(Collator.getInstance(Locale.GERMAN));
-		return liste;
 	}
 }

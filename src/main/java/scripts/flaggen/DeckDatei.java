@@ -85,7 +85,7 @@ final class DeckDatei {
 	}
 
 	/**
-	 * Die Wortlisten des Generators — {@code Länder} aus den Nachbarn, dazu die Listen der Felder —, die
+	 * Die Wortlisten des Generators — {@code Länder} aus der Spalte Name, dazu die Listen der Felder —, die
 	 * ganze Datei neu, eine Zeile je Wert, je Liste alphabetisch nach der ersten Schreibweise. Unverändert
 	 * bleibt sie liegen, damit ihr Zeitstempel nichts vortäuscht.
 	 *

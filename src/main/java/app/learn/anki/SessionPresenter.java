@@ -127,7 +127,7 @@ public class SessionPresenter {
 	// COLLECT (from Progress)
 	// ========================================
 
-	void waitForCollect(List<String> suggestions) {
+	void waitForCollect(List<List<String>> suggestions) {
 		view.askCollect(suggestions);
 	}
 

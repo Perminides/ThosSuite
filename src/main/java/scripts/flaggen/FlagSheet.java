@@ -93,7 +93,7 @@ public class FlagSheet {
 				continue;
 			countries.add(row);
 			if (cell(row, signatureColumn).isEmpty())
-				withoutSignature.add(cell(row, nameColumn));
+				withoutSignature.add(country(row));
 			else
 				flags.add(row);
 		}
@@ -231,8 +231,18 @@ public class FlagSheet {
 	public List<String> attributeNames()   { return attributeNames; }
 
 	public String number(List<String> row)    { return cell(row, numberColumn); }
-	public String country(List<String> row)   { return cell(row, nameColumn); }
+	/** Der Name des Landes: die Hauptform, also die erste Schreibweise der Zelle. */
+	public String country(List<String> row)   { return countrySpellings(row).get(0); }
 	public String signature(List<String> row) { return cell(row, signatureColumn); }
+
+	/** Alle Schreibweisen der Spalte Name ({@code Eswatini,Swasiland}), die Hauptform vorn. */
+	public List<String> countrySpellings(List<String> row) {
+		List<String> result = new ArrayList<>();
+		for (String spelling : cell(row, nameColumn).split(","))
+			if (!spelling.isBlank())
+				result.add(spelling.trim());
+		return result;
+	}
 
 	public List<String> attributes(List<String> row) {
 		List<String> result = new ArrayList<>();

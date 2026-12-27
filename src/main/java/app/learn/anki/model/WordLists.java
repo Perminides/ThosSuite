@@ -1,6 +1,5 @@
 package app.learn.anki.model;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -52,6 +51,7 @@ public final class WordLists {
 		return entries.keySet();
 	}
 
+	/** Die Einträge einer Liste, Hauptform vorn, in der Reihenfolge der Datei — die Vorschläge von Collect. */
 	public List<List<String>> entriesOf(String list) {
 		return entries.getOrDefault(list, List.of());
 	}
@@ -66,13 +66,5 @@ public final class WordLists {
 	public boolean contains(String list, String word) {
 		Set<String> alle = spellings.get(list);
 		return alle != null && alle.contains(word.toLowerCase());
-	}
-
-	/** Die Hauptformen einer Liste, in der Reihenfolge der Datei — die Vorschläge von Collect. */
-	public List<String> mainForms(String list) {
-		List<String> result = new ArrayList<>();
-		for (List<String> eintrag : entriesOf(list))
-			result.add(eintrag.get(0));
-		return result;
 	}
 }

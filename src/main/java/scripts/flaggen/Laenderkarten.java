@@ -61,8 +61,10 @@ final class Laenderkarten {
 			throw new RuntimeException("Spalte " + Nachbarlaender.SPALTE + " ist nicht in sich geschlossen:\n  "
 					+ String.join("\n  ", nachbarn.probleme()));
 		List<List<String>> laender = new ArrayList<>();
-		for (String land : nachbarn.wortliste())
-			laender.add(List.of(land));
+		// Alle Länder, auch ohne Landgrenze: Handgeschriebene Karten nutzen die Liste ebenfalls.
+		for (List<String> row : sheet.countries())
+			if (sheet.hauptzeile(row))
+				laender.add(sheet.countrySpellings(row));
 		wordLists.put(LAENDER, laender);
 		for (Map.Entry<String, List<String>> liste : LISTEN_SPALTEN)
 			wordLists.put(liste.getKey(), sammle(liste.getKey(), liste.getValue()));

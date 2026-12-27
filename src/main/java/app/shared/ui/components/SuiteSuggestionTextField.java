@@ -29,6 +29,9 @@ import javafx.stage.Popup;
  * <p>Treffer werden nach Position des Suchtexts, dann nach Länge und abschließend alphabetisch
  * sortiert. Erst danach wird die Liste auf 20 Einträge begrenzt.</p>
  *
+ * <p>Ein Eintrag kann mehrere Schreibweisen haben ({@link #setAllEntries}): Gesucht wird in allen,
+ * gezeigt und gemeldet wird immer die erste. Es zählt die Schreibweise mit dem frühesten Treffer.</p>
+ *
  * <p>Freitext, der auf keinen Vorschlag passt, läuft am Popup vorbei: dann ist es zu, ENTER wird
  * nicht abgefangen und landet beim {@code setOnAction} des Aufrufers. Genau daran unterscheiden
  * Tagebuch und WhatsApp „aus der Liste gewählt" von „selbst getippt".</p>
@@ -48,7 +51,8 @@ public class SuiteSuggestionTextField extends SuiteTextField {
     private final Popup suggestionPopup = new Popup();
     private final VBox suggestionBox = new VBox();
 
-    private List<String> allItems = new ArrayList<>();
+    /** Je Eintrag seine Schreibweisen, die angezeigte vorn. */
+    private List<List<String>> allEntries = List.of();
     private final List<String> currentMatches = new ArrayList<>();
     private int activeIndex = -1;
 
@@ -80,7 +84,15 @@ public class SuiteSuggestionTextField extends SuiteTextField {
     }
 
     public void setAllItems(List<String> items) {
-        this.allItems = new ArrayList<>(items);
+        List<List<String>> entries = new ArrayList<>();
+        for (String item : items)
+            entries.add(List.of(item));
+        setAllEntries(entries);
+    }
+
+    /** Einträge mit weiteren Schreibweisen — die erste ist die angezeigte. */
+    public void setAllEntries(List<List<String>> entries) {
+        this.allEntries = List.copyOf(entries);
     }
 
     public void setOnSelected(Consumer<String> onSelected) {
@@ -196,17 +208,19 @@ public class SuiteSuggestionTextField extends SuiteTextField {
         }
 
         String lower = filter.toLowerCase();
-        currentMatches.clear();
-        for (String item : allItems) {
-            if (item.toLowerCase().contains(lower))
-                currentMatches.add(item);
+        List<Match> matches = new ArrayList<>();
+        for (List<String> entry : allEntries) {
+            int position = earliestHit(entry, lower);
+            if (position >= 0)
+                matches.add(new Match(entry.get(0), position));
         }
-        currentMatches.sort(Comparator
-                .comparingInt((String item) -> item.toLowerCase().indexOf(lower))
-                .thenComparingInt(String::length)
-                .thenComparing(String.CASE_INSENSITIVE_ORDER));
-        if (currentMatches.size() > MAX_SUGGESTIONS)
-            currentMatches.subList(MAX_SUGGESTIONS, currentMatches.size()).clear();
+        matches.sort(Comparator
+                .comparingInt(Match::position)
+                .thenComparingInt(match -> match.item().length())
+                .thenComparing(Match::item, String.CASE_INSENSITIVE_ORDER));
+        currentMatches.clear();
+        for (Match match : matches.subList(0, Math.min(MAX_SUGGESTIONS, matches.size())))
+            currentMatches.add(match.item());
 
         if (currentMatches.isEmpty()) {
             hideSuggestions();
@@ -217,6 +231,19 @@ public class SuiteSuggestionTextField extends SuiteTextField {
         activeIndex = 0;
         highlightActive();
         showPopup();
+    }
+
+    private record Match(String item, int position) {}
+
+    /** Die früheste Stelle, an der eine der Schreibweisen den Suchtext enthält, sonst -1. */
+    private static int earliestHit(List<String> spellings, String lower) {
+        int earliest = -1;
+        for (String spelling : spellings) {
+            int position = spelling.toLowerCase().indexOf(lower);
+            if (position >= 0 && (earliest < 0 || position < earliest))
+                earliest = position;
+        }
+        return earliest;
     }
 
     /** Die Zeilen in Trefferreihenfolge, über dem Feld umgedreht — der beste Treffer steht immer am Feld. */
