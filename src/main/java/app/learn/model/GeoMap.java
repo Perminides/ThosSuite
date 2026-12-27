@@ -25,7 +25,8 @@ public class GeoMap {
 	public GeoMap(List<MapShape> shapes, MapType type) {
 		this.shapes = new HashMap<>();
 		for (MapShape shape : shapes)
-			this.shapes.put(shape.id(), shape);
+			if (this.shapes.put(shape.id(), shape) != null)
+				throw new RuntimeException("Daten-Fehler: Doppelte Form '" + shape.id() + "' in den Kartendaten gefunden!");
 		this.type = type;
 	}
 

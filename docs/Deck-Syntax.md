@@ -181,6 +181,8 @@ erlaubt, wenn sie zum Eintrag gehören. `-`-Stoppwörter stehen in keiner Liste 
 - Eine Zeile je Eintrag, drei Spalten: `Liste;Hauptform;Alternativen` — `Städte;Quezon City;Quezon-Stadt,Quezon Stadt`.
   Die Hauptform steht allein, damit man ihr ansieht, dass sie der Schlüssel ist; sie erscheint als
   Vorschlag und beim Aufdecken. Ohne Alternativen bleibt die dritte Spalte leer: `Länder;Belarus;`.
+- `Collect` durchsucht beim Tippen alle Schreibweisen eines Eintrags; vorgeschlagen und gesammelt wird
+  immer die Hauptform: „Swasi" findet `Eswatini`.
 - Geladen wird einmal beim Start, zusammen mit den Decks — eine geänderte Liste gilt nach dem Neustart.
 - Abbruch: unbekannte Liste, dieselbe Liste in beiden Dateien, eine Hauptform doppelt in einer Liste,
   eine Antwort, die keine Hauptform ihrer Liste ist.
