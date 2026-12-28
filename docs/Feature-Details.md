@@ -195,6 +195,11 @@ Zeitraum einer Karte aus `card_learn_stat` und nur die abgeschlossenen aus `card
 Spiel der Level, nimmt sie an, die Karte sei am Tag ihres nächsten Spielens fällig geworden — die
 Annahme steht als Kommentar in der View-Definition. `deck_succes_history` gruppiert nach `played_day`.
 
+**Regionen** haben dasselbe Paar: `region_learn_stat` mit dem aktuellen Stand je Deck und Modus,
+`region_log` mit der Historie. `played_day` und `new_level` werden dort erst seit dem 28.12.2026
+geschrieben. Bei älteren Zeilen sind sie leer, außer beim jeweils letzten Spiel, das aus
+`region_learn_stat` nachgetragen ist.
+
 ## 💪 Aktivitäts-Integration (`activity`)
 
 Holt Aktivitätsdaten aus der Google-Health-API — Schritte wie auch Aktivitäten (z. B. Radfahren) —

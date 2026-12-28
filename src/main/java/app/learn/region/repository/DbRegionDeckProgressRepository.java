@@ -45,7 +45,7 @@ public class DbRegionDeckProgressRepository {
 	}
 	
 	public void save(SessionSpec spec, LearnStat stats, boolean correct, String wrongId) {
-	    String logSQL = "INSERT INTO region_log (played_timestamp, deck, mode, correct_flag, wrong_region_id) VALUES (?, ?, ?, ?, ?)";
+	    String logSQL = "INSERT INTO region_log (played_timestamp, deck, mode, correct_flag, wrong_region_id, played_day, new_level) VALUES (?, ?, ?, ?, ?, ?, ?)";
 	    String learnStatSQL = "INSERT INTO region_learn_stat (deck, mode, first_played, last_played, level, wrong_count) "
 	            + "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (deck, mode) DO UPDATE SET "
 	            + "last_played = excluded.last_played, "
@@ -67,6 +67,8 @@ public class DbRegionDeckProgressRepository {
 	        psLog.setString(3, spec.getMode().name());
 	        psLog.setBoolean(4, correct);
 	        psLog.setString(5, wrongId);
+	        psLog.setString(6, AppClock.learnDay().toString()); // Der Suite-Tag, nicht das Datum aus dem Zeitstempel
+	        psLog.setInt(7, stats.getCurrentLevel());
 	        psLog.execute();
 
 	        conn.commit();
