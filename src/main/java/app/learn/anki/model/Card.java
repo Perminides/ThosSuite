@@ -117,7 +117,8 @@ public class Card {
 	}
 
 	/**
-	 * Die Schritte eines Durchgangs. Shuffle-Blöcke werden dabei frisch gewürfelt
+	 * Die Schritte eines Durchgangs. Shuffle-Blöcke und die Antworten von {@code Fast:…:shuffled}
+	 * werden dabei frisch gewürfelt
 	 */
 	public List<Step> getSteps() {
 		return collectSteps(true);
@@ -136,6 +137,10 @@ public class Card {
 			for (List<Step> segment : segments)
 				out.addAll(segment);
 		}
+		if (shuffle)
+			for (int i = 0; i < out.size(); i++)
+				if (out.get(i) instanceof Step.Fast fast && fast.shuffled())
+					out.set(i, fast.withShuffledAnswers());
 		return List.copyOf(out);
 	}
 

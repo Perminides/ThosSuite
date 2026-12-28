@@ -57,6 +57,7 @@ Alte Schreibweisen brechen ab, statt still etwas anderes zu bedeuten: `,` und `>
 | `Fast:20:any:Berlin\|Hamburg` | Tippen auf Zeit, beliebige Reihenfolge, beide nötig. |
 | `Fast:5:any:Median\|-Medina` | „Medina“ ist Stoppwort und macht die Karte sofort falsch. |
 | `Fast:30:ordered:Gold\|Silber\|Bronze` | Tippen, in dieser Reihenfolge. |
+| `Fast:5:shuffled:<Italien>Rom\|<Spanien>Madrid` | Tippen von oben nach unten, die Hinweise stehen jedes Mal anders gemischt. |
 | `SketchImage:waagerecht-3` | Lädt eine Skizze (setzt sie zurück). |
 | `SketchImageAdd:stern,4` | Hängt „stern" in Rasterfeld 4 an. |
 | `SketchImageFill:2,Rot` | Färbt Fläche 2 rot. |
@@ -193,7 +194,8 @@ Aufbau: `Fast:<sekunden>:<modus>:<antwort>\|-<stoppwort>\|…` — Zeit je Feld 
 
 | Modus | Bedeutung |
 |---|---|
-| `ordered` | in dieser Reihenfolge eingeben; bekannte Antwort an falscher Position = Karte falsch; doppelte Antworten erlaubt |
+| `ordered` | in dieser Reihenfolge eingeben; bekannte Antwort an falscher Position = Karte falsch, außer sie ist der Anfang der erwarteten („Main" vor „Mainz"); doppelte Antworten erlaubt |
+| `shuffled` | wie `ordered`, aber bei jedem Durchgang neu gemischt; **jede** Antwort braucht einen Hinweis. Prüft die Zuordnung Hinweis → Antwort |
 | `any` | beliebige Reihenfolge, **alle** nötig |
 | `anyN` | N von allen genügen (`any3`); **keine** Hinweise; nach einem Fehlschlag wird der offene Vorrat gemischt aufgedeckt, auch in den Feldern unter den N, bis die zehn voll sind |
 
@@ -210,6 +212,8 @@ das Laden ab.
 | `Fast:5:any:Median\|-Medina` | ✓ | „Medina“ macht die Karte sofort falsch. |
 | `Fast:5:any:\-40` | ✓ | Gesucht ist der Text „-40“. |
 | `Fast:30:ordered:<1.>Gold\|<2.>Silber` | ✓ | Mit Hinweisen, in Reihenfolge. |
+| `Fast:5:shuffled:<Italien>Rom\|<Spanien>Madrid` | ✓ | Gemischt; „Madrid“ bei Italien macht die Karte sofort falsch. |
+| `Fast:5:shuffled:<Italien>Rom\|Madrid` | ✗ | `shuffled` ohne Hinweis geht nicht. |
 | `Fast:20:any3:rot\|blau\|grün\|gelb\|schwarz` | ✓ | Drei von fünf genügen. |
 | `Fast:20:any2:<Hinweis>rot\|blau` | ✗ | `anyN` + Hinweis geht nicht. |
 | `Fast:5:any:Median\|-Median` | ✗ | Dasselbe Wort kann nicht Antwort und Stoppwort sein. |

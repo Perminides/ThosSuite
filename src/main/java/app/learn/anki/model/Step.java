@@ -1,6 +1,7 @@
 package app.learn.anki.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -48,9 +49,20 @@ public sealed interface Step {
     record MCPlus(Set<AnswerOption> options, List<String> orderHint) implements ChoiceStep {}
     record MarkMapElements(Set<String> shapes) implements Step {}
     record Pause() implements Step {}
-    /** Ein Stoppwort macht den Step sofort falsch; es belegt keines der Antwortfelder. */
-    record Fast(int seconds, boolean ordered, int slots, List<Answer> answers,
-            List<String> stopWords) implements Step {}
+    /**
+     * Ein Stoppwort macht den Step sofort falsch; es belegt keines der Antwortfelder. {@code shuffled}
+     * heißt: Die Karte würfelt die Antworten bei jedem Durchgang, gefragt wird dann der Reihe nach —
+     * {@code ordered} ist dabei immer mitgesetzt.
+     */
+    record Fast(int seconds, boolean ordered, boolean shuffled, int slots, List<Answer> answers,
+            List<String> stopWords) implements Step {
+        /** Derselbe Step mit neu gewürfelten Antworten, jede samt ihrem Hinweis. */
+        public Fast withShuffledAnswers() {
+            List<Answer> mixed = new ArrayList<>(answers);
+            Collections.shuffle(mixed);
+            return new Fast(seconds, ordered, shuffled, slots, List.copyOf(mixed), stopWords);
+        }
+    }
 
     /**
      * Die drei Schritte einer Skizze: laden, eine Fläche hervorheben, eine Fläche färben.

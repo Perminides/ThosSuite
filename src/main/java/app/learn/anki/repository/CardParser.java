@@ -202,7 +202,7 @@ class CardParser {
     // --- Fast ---
 
     /**
-     * {@code <sekunden>:<ordered|any|anyN>:<antwort>|-<stoppwort>|…}
+     * {@code <sekunden>:<ordered|shuffled|any|anyN>:<antwort>|-<stoppwort>|…}
      *
      * <p>Antworten und Stoppwörter tragen Schreibweisen mit Komma. Ein führendes Minus ist ihre Rolle;
      * als Text bleibt es mit {@code \-} möglich. Ein Stoppwort macht den Step sofort falsch.</p>
@@ -222,7 +222,8 @@ class CardParser {
         String mode = parts[1].trim();
         List<String> stopWords = new ArrayList<>();
         List<Answer> answers = parseFastAnswers(parts[2], stopWords);
-        boolean ordered = mode.equals("ordered");
+        boolean shuffled = mode.equals("shuffled");
+        boolean ordered = shuffled || mode.equals("ordered");
         int slots = answers.size();
 
         if (!ordered && !mode.equals("any")) {
@@ -235,13 +236,18 @@ class CardParser {
                 throw new RuntimeException("anyN und Hinweise gehen nicht zusammen: ohne Bindung gibt es kein Feld für den Hinweis");
         }
 
+        if (shuffled)
+            for (Answer answer : answers)
+                if (answer.hint() == null)
+                    throw new RuntimeException("shuffled braucht zu jeder Antwort einen Hinweis: " + answer.variants().get(0));
+
         if (slots > Step.MAX_FAST_SLOTS)
             throw new RuntimeException(slots + " Antwortfelder, erlaubt sind " + Step.MAX_FAST_SLOTS);
         if (!ordered)
             checkNoDuplicates(answers);
         checkStopWords(answers, stopWords);
 
-        return new Fast(seconds, ordered, slots, answers, List.copyOf(stopWords));
+        return new Fast(seconds, ordered, shuffled, slots, answers, List.copyOf(stopWords));
     }
 
     private static List<Answer> parseFastAnswers(String block, List<String> stopWords) {
@@ -295,7 +301,7 @@ class CardParser {
         for (Answer answer : answers)
             for (String variant : answer.variants())
                 if (!seen.add(variant.toLowerCase()))
-                    throw new RuntimeException("Antwort '" + variant + "' kommt mehrfach vor — nur bei ordered erlaubt");
+                    throw new RuntimeException("Antwort '" + variant + "' kommt mehrfach vor — nur bei ordered und shuffled erlaubt");
     }
 
     /**

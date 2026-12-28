@@ -77,7 +77,7 @@ public class FastAnswers {
 
 		int answerIndex = pickAnswer(candidates);
 		if (answerIndex < 0)
-			return step.ordered() ? new WrongPosition() : new NoMatch();
+			return step.ordered() && !startsExpected(normalized) ? new WrongPosition() : new NoMatch();
 
 		int slot = bound ? answerIndex : nextFreeSlot();
 		answered[answerIndex] = true;
@@ -155,6 +155,14 @@ public class FastAnswers {
 			return index;
 		}
 		return -1;
+	}
+
+	/** Ob das Getippte der Anfang der erwarteten Antwort ist — sonst stürbe „Mainz" schon bei „Main". */
+	private boolean startsExpected(String normalized) {
+		for (String variant : step.answers().get(nextOrdered).variants())
+			if (variant.toLowerCase().startsWith(normalized))
+				return true;
+		return false;
 	}
 
 	private int nextFreeSlot() {
