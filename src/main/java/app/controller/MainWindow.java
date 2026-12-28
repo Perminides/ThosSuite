@@ -6,6 +6,7 @@ import app.controller.model.PlayMenuNode;
 import app.controller.model.StatisticsItem;
 import app.learn.anki.model.CardSortOrder;
 import app.learn.model.LearnSessionInfo;
+import app.shared.AppClock;
 import app.shared.Config;
 import app.shared.Log;
 import app.shared.model.ScreenView;
@@ -68,7 +69,7 @@ public class MainWindow {
     	this.stage = stage;
         // 1. Fenster-Basics (unabhängig vom Skin)
         stage.initStyle(StageStyle.EXTENDED);
-        stage.setTitle("Thos Suite"); // → Für Windows, nicht für unsere Anzeige. Wenn Du über das Taskleisten-Icon hoverst, liest Du das, was hier steht...
+        stage.setTitle("Thos Suite"); // Steht in der Titelleiste und beim Hovern über das Taskleisten-Icon.
         stage.setResizable(false);
         
         // 2. Struktur anlegen (Container überleben den Skin-Wechsel)
@@ -201,6 +202,10 @@ public class MainWindow {
         MenuItem quizItem = new MenuItem("Quiz");
         quizItem.setOnAction(_ -> controller.quizSelected());
         menuModule.getItems().add(quizItem);
+        MenuItem learnAheadItem = new MenuItem("Vorlernen");
+        learnAheadItem.setOnAction(_ -> controller.learnAheadSelected());
+        menuModule.getItems().add(learnAheadItem);
+        menuModule.setOnShowing(_ -> learnAheadItem.setDisable(!controller.canLearnAhead()));
 
         
         // ANSICHT-MENÜ
@@ -236,6 +241,7 @@ public class MainWindow {
     }
     
     private void updateLearnMenuItems() {
+        menuLearn.setText(AppClock.isLearningAhead() ? "Vorlernen" : "Lernen");
         menuLearn.getItems().clear();
         for (LearnSessionInfo info : todaysLearnSessions) {
             MenuItem item = new MenuItem(info.formatForMenu());
@@ -267,6 +273,10 @@ public class MainWindow {
         }
     }
     
+    public void setTitle(String title) {
+        stage.setTitle(title);
+    }
+
     public void setLearnItems(List<LearnSessionInfo> infoList) {
         todaysLearnSessions = infoList;
         updateLearnMenuItems();

@@ -1,5 +1,6 @@
 package app.controller;
 
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -39,6 +40,7 @@ import app.movie.MovieImporter;
 import app.movie.MovieViewerScreen;
 import app.movie.SeriesImporter;
 import app.quiz.QuizRound;
+import app.shared.AppClock;
 import app.shared.BuildInfo;
 import app.shared.Config;
 import app.shared.DialogOwner;
@@ -63,8 +65,8 @@ import javafx.application.Platform;
  * MainWindow continues showing the same container - no re-wiring needed.
  */
 public class Controller{
-	private final AnkiDeckService ankiDeckService;
-	private final RegionDeckService regionDeckService;
+	private AnkiDeckService ankiDeckService;
+	private RegionDeckService regionDeckService;
 	
     private MainWindow mainWindow;
     private Screen currentScreen;
@@ -333,6 +335,35 @@ public class Controller{
     
     public void mattressSelected() {
     	new MattressTurnDialog().show();
+    }
+
+    /**
+     * Vorgelernt wird nur einmal je Lauf und erst, wenn für heute nichts mehr offen ist — Reste von
+     * heute würden sonst als morgen gelernt zählen.
+     */
+    public boolean canLearnAhead() {
+    	if (AppClock.isLearningAhead())
+    		return false;
+    	for (LearnSessionInfo info : ankiDeckService.getDueGameInfos())
+    		if (info.isStillDueToday())
+    			return false;
+    	for (LearnSessionInfo info : regionDeckService.getDueGameInfos())
+    		if (info.isStillDueToday())
+    			return false;
+    	return true;
+    }
+
+    /** Stellt den Lerntag auf morgen. Die Deck-Services halten die Fälligkeiten und werden deshalb neu gebaut. */
+    public void learnAheadSelected() {
+    	requestSessionSwitch(() -> {
+    		AppClock.learnAhead();
+    		Log.info(this, "Vorlernen, Lerntag ist jetzt " + AppClock.learnDay());
+    		ankiDeckService = new AnkiDeckService();
+    		regionDeckService = new RegionDeckService();
+    		mainWindow.setTitle("Thos Suite – Vorlernen für " + AppClock.learnDay().format(DateTimeFormatter.ofPattern("ccc, dd.MM.")));
+    		setLearnMenuItemLabels();
+    		showStartScreen();
+    	});
     }
 
     public void quizSelected() {

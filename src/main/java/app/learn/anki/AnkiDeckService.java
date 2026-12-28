@@ -151,7 +151,7 @@ public class AnkiDeckService {
 	 */
 	public List<HardCard> getHardestCards(Deck type, boolean lastYearOnly) {
 		Map<Integer, Integer> lastYear = lastYearOnly
-				? repo.countMistakesSince(type, AppClock.LEARN_DAY.minusYears(1)) : Map.of();
+				? repo.countMistakesSince(type, AppClock.learnDay().minusYears(1)) : Map.of();
 		List<HardCard> result = new ArrayList<>();
 		for (Card card : allCards.get(type)) {
 			if (card.isNew())

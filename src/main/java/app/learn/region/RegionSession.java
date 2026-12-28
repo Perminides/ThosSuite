@@ -175,10 +175,10 @@ public class RegionSession implements Screen {
 	}
 	
 	private String getUntilString(LocalDate date) {
-		long dayDiff = AppClock.LEARN_DAY.until(date, ChronoUnit.DAYS);
-		long weekDiff = AppClock.LEARN_DAY.until(date, ChronoUnit.WEEKS);
-		long monthDiff = AppClock.LEARN_DAY.until(date, ChronoUnit.MONTHS);
-		long yearDiff = AppClock.LEARN_DAY.until(date, ChronoUnit.YEARS);
+		long dayDiff = AppClock.learnDay().until(date, ChronoUnit.DAYS);
+		long weekDiff = AppClock.learnDay().until(date, ChronoUnit.WEEKS);
+		long monthDiff = AppClock.learnDay().until(date, ChronoUnit.MONTHS);
+		long yearDiff = AppClock.learnDay().until(date, ChronoUnit.YEARS);
 		if (dayDiff == 1l)
 			return "Wir sehen uns morgen wieder.";
 		if (dayDiff == 2l)

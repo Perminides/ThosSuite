@@ -89,7 +89,7 @@ public class Card {
 	}
 
     public boolean isDueToday() {
-    	return (learnStat != null && learnStat.getDueDate().isBefore(AppClock.LEARN_DAY.plusDays(1)));
+    	return (learnStat != null && learnStat.getDueDate().isBefore(AppClock.learnDay().plusDays(1)));
     }
     
     public boolean isNew() {

@@ -65,8 +65,8 @@ class DbDeckProgressRepository {
 		        for (PlayedCardData row : rows) {
 		            psLearn.setString(1, type.getId());
 		            psLearn.setInt(2, row.cardId());
-		            psLearn.setString(3, AppClock.LEARN_DAY.toString()); // Wird nur im Insert-Fall genutzt
-		            psLearn.setString(4, AppClock.LEARN_DAY.toString());
+		            psLearn.setString(3, AppClock.learnDay().toString()); // Wird nur im Insert-Fall genutzt
+		            psLearn.setString(4, AppClock.learnDay().toString());
 		            psLearn.setInt(5, row.level());
 		            psLearn.setInt(6, row.wrongCount());
 		            psLearn.execute();
@@ -76,7 +76,7 @@ class DbDeckProgressRepository {
 		            psLog.setString(3, row.playedTimestamp().truncatedTo(ChronoUnit.SECONDS).toString());
 		            psLog.setBoolean(4, row.correctFlag());
 		            psLog.setInt(5, row.level());
-		            psLog.setString(6, AppClock.LEARN_DAY.toString()); // Der Suite-Tag, nicht das Datum aus dem Zeitstempel
+		            psLog.setString(6, AppClock.learnDay().toString()); // Der Suite-Tag, nicht das Datum aus dem Zeitstempel
 		            psLog.execute();
 		        }
 		        conn.commit();
@@ -97,7 +97,7 @@ class DbDeckProgressRepository {
 		    String sql = "select count(*) "
 		            + "from card_learn_stat "
 		            + "where deck = '" + type.getId() + "' "
-		            + "and date(first_played) = '" + AppClock.LEARN_DAY + "'";
+		            + "and date(first_played) = '" + AppClock.learnDay() + "'";
 		    try (Statement statement = conn.createStatement();
 		         ResultSet rs = statement.executeQuery(sql)) {
 		        rs.next();
@@ -121,8 +121,8 @@ class DbDeckProgressRepository {
 		    String sql = "select count(*) "
 		            + "from card_learn_stat "
 		            + "where deck = '" + type.getId() + "' "
-		            + "and (date(last_played, '+' || level || ' days') <= '" + AppClock.LEARN_DAY + "' "
-		            + "or date(last_played) = '" + AppClock.LEARN_DAY + "')";
+		            + "and (date(last_played, '+' || level || ' days') <= '" + AppClock.learnDay() + "' "
+		            + "or date(last_played) = '" + AppClock.learnDay() + "')";
 		    try (Statement statement = conn.createStatement();
 		         ResultSet rs = statement.executeQuery(sql)) {
 		        rs.next();
@@ -135,7 +135,8 @@ class DbDeckProgressRepository {
 		/**
 		 * Wie oft jede Karte dieses Decks seit einem Tag falsch war. Karten ohne Fehler fehlen.
 		 *
-		 * <p>Der Zeitraum hängt am {@code played_timestamp}: {@code played_day} ist bei alten Zeilen leer.</p>
+		 * <p>Der Zeitraum hängt am {@code played_day}. Bei alten Zeilen ist er leer, dort zählt das Datum
+		 * aus {@code played_timestamp}.</p>
 		 */
 		Map<Integer, Integer> countMistakesSince(Deck type, LocalDate since) {
 		    Connection conn = DB.getConnection();
@@ -143,7 +144,7 @@ class DbDeckProgressRepository {
 		            + "from card_log "
 		            + "where deck = '" + type.getId() + "' "
 		            + "and correct_flag = 0 "
-		            + "and played_timestamp >= '" + since + "' "
+		            + "and coalesce(played_day, substr(played_timestamp, 1, 10)) >= '" + since + "' "
 		            + "group by card_id";
 		    Map<Integer, Integer> result = new HashMap<>();
 		    try (Statement statement = conn.createStatement();

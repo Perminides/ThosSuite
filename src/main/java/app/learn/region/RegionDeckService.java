@@ -74,7 +74,7 @@ public class RegionDeckService {
 				LearnStat stat = statCache.get(type).get(mode);
 				if (stat == null)
 					continue; 
-				if (stat.isDueToday() || stat.getLastPlayed().equals(AppClock.LEARN_DAY))
+				if (stat.isDueToday() || stat.getLastPlayed().equals(AppClock.learnDay()))
 					result.add(new RegionLearnSessionInfo(spec, stat.getCurrentLevel(), stat.isDueToday()));
 			}
 		}

@@ -69,7 +69,7 @@ public class ThosSuiteApp extends Application {
     public void start(Stage primaryStage) {
     	// 0. Zeitzone überprüfen
     	if (!AppClock.WINDOWS_ZONE.equals(AppClock.HOME_ZONE)) {
-    	    String learnDay = AppClock.LEARN_DAY.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+    	    String learnDay = AppClock.learnDay().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
     	    Alert alert = new Alert(Alert.AlertType.WARNING);
     	    alert.setTitle("Andere Zeitzone");
     	    alert.setHeaderText("Windows steht auf " + AppClock.WINDOWS_ZONE + ". Lerntag ist der " + learnDay + ".");

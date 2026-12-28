@@ -56,8 +56,8 @@ public class DbRegionDeckProgressRepository {
 	         PreparedStatement psLog = conn.prepareStatement(logSQL)) {
 	        psLearn.setString(1, spec.getDeckType().getId());
 	        psLearn.setString(2, spec.getMode().name());
-	        psLearn.setString(3, AppClock.LEARN_DAY.toString()); // Wird nur im Insert-Fall genutzt
-	        psLearn.setString(4, AppClock.LEARN_DAY.toString());
+	        psLearn.setString(3, AppClock.learnDay().toString()); // Wird nur im Insert-Fall genutzt
+	        psLearn.setString(4, AppClock.learnDay().toString());
 	        psLearn.setInt(5, stats.getCurrentLevel());
 	        psLearn.setInt(6, stats.getWrongCount());
 	        psLearn.execute();

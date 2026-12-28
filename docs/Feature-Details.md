@@ -179,6 +179,7 @@ Zwei Tabellen, mit verschiedener Aufgabe:
   Jedes Spielen überschreibt sie. Was heute fällig ist, steht nur hier verlässlich.
 - **`card_log`** — eine Zeile je Spielen, die Historie. `played_day` ist der Suite-Tag, nicht das
   Datum aus `played_timestamp`: Wer nach Mitternacht weiterspielt, spielt noch am Vortag.
+  Beim Vorlernen ist `played_day` der Folgetag, `played_timestamp` bleibt die echte Zeit.
 
 `played_day` und `new_level` werden erst seit dem 14.09.2026 geschrieben; ältere Zeilen haben dort
 `NULL`. Zwei Ausnahmen sorgen dafür, dass der aktuelle Stand jeder Karte auch im Log steht:

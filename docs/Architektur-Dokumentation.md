@@ -258,6 +258,10 @@ Ein Screen-Wechsel ersetzt diesen einen aktiven Screen (siehe Session-Management
 orchestriert der Controller den Skin-Wechsel zur Laufzeit (MainWindow neu aufbauen, aktuellen
 Screen refreshen).
 
+**Vorlernen** (Module → „Vorlernen“): Ist für heute alles gelernt, stellt der Controller den
+Lerntag in `AppClock` um einen Tag vor und baut die beiden Deck-Services neu. Gilt bis zum Beenden
+der Suite und nur fürs Lernen, alles andere bleibt auf heute.
+
 Die externen Anstöße beim Start (Pre-/PostTasks) laufen ebenfalls über den Controller, sind aber
 oben im Startup-Flow beschrieben.
 

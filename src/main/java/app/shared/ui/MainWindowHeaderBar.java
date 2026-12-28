@@ -35,7 +35,8 @@ public class MainWindowHeaderBar extends HeaderBar {
 	public MainWindowHeaderBar(Stage stage, MenuBar menuBar) {
 		getStyleClass().add("my-header-bar");
 
-		Label titleLabel = new Label("Thos Suite");
+		Label titleLabel = new Label();
+		titleLabel.textProperty().bind(stage.titleProperty());
 		HeaderBar.setDragType(titleLabel, HeaderDragType.DRAGGABLE_SUBTREE);
 		setCenter(titleLabel);
 
