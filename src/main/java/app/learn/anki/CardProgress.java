@@ -319,7 +319,7 @@ public class CardProgress {
 		}
 	}
 
-	/** Rest aufdecken, Karte ist falsch, und es geht in die Pause. Für die Uhr und für Fast-Fehler. */
+	/** Rest aufdecken, Karte ist falsch, und es geht in die Pause. Für die Uhr, für Fast-Fehler und für ESC. */
 	private void clockExpired() {
 		presenter.fastFailed(activeFast.revealRest());
 		failed();
@@ -552,8 +552,11 @@ public class CardProgress {
 
 	/** ESC in PLAYING beendet die Karte nur, wenn auf getippte Antworten gewartet wird. */
 	private void escInPlaying() {
-		if (steps.get(currentIndex) instanceof Input input)
+		Step step = steps.get(currentIndex);
+		if (step instanceof Input input)
 			revealInput(input);
+		else if (step instanceof Fast)
+			clockExpired();
 	}
 
 	/** Die eine Pause — für den {@code Pause:}-Step wie im Abspann. Ein quittierendes Ereignis beendet sie. */
