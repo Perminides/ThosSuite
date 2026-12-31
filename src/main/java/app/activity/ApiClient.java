@@ -23,28 +23,25 @@ import app.shared.Http;
 /**
  * Kommunikation mit der Google-Health-API für den Aktivitäts-/Fitness-Bereich.
  *
- * <h3>Die Schrittzahl hier ist nicht die Zahl auf der Uhr</h3>
+ * <h3>Die Schrittzahl hier ist nicht die Zahl aus der Health-App</h3>
  *
- * <p>Die API liefert systematisch weniger Schritte, als die Uhr anzeigt, und die Differenz
+ * <p>Die API liefert meist weniger Schritte, als die Health-App anzeigt, und die Differenz
  * schwankt von Tag zu Tag. Das ist kein Fehler in dieser Klasse und lässt sich von hier aus
- * auch nicht beheben — <b>bitte nicht erneut danach suchen.</b></p>
+ * auch nicht beheben, solange Google nichts ändert.</p>
  *
- * <p>Die Ursache ist eine Filterung: Die Consumer-Oberflächen zählen Schritte mit, die das Gerät
- * als "off-wrist" erkannt hat (in der Tasche, in der Hand, Vibration von außen); die API-Pipeline
- * verlangt dagegen per Default "on-wrist"-Gültigkeit und wirft genau diese weg. Weil der Anteil
- * off-wrist täglich schwankt, schwankt auch die Differenz. Google beziffert sie mit 0,3 % bis
- * 15 %, hier gemessen wurden 0,1 % bis 1,8 %.</p>
+ * <p>Die Ursache ist laut Google eine Filterung: Die App zählt Schritte mit, die das Gerät als
+ * "off-wrist" erkannt hat (in der Tasche, in der Hand, Vibration von außen); die API verlangt
+ * dagegen "on-wrist"-Gültigkeit und wirft genau diese weg. Google beziffert die Differenz mit
+ * 0,3 % bis 15 %, hier gemessen wurden meist 0 % bis 2,5 %.</p>
  *
- * <p><b>Alle Lesemethoden liefern dieselbe gefilterte Zahl</b> — {@code list},
- * {@code dailyRollUp} und {@code reconcile} greifen auf denselben rekonziliierten Speicher zu,
- * in dem der Filter bereits angewendet ist. Die Methode zu wechseln bringt deshalb nichts; das
- * ist gemessen. Ein Schalter, der die off-wrist-Schritte einschließt, existiert nicht. Google
- * hat einen angekündigt, aber ohne Termin.</p>
+ * <p><b>Die Methode zu wechseln bringt nichts:</b> {@code reconcile} und {@code dailyRollUp}
+ * liefern dieselbe gefilterte Zahl, {@code list} liegt bei nur einer Quelle gleichauf oder darunter
+ * und zählt bei mehreren doppelt. Ein Schalter, der die off-wrist-Schritte einschließt, existiert
+ * nicht. Google hat eine Lösung angekündigt, aber ohne Termin (Stand 31.12.2026). Kommt sie als
+ * Parameter, gehört er in {@link #fetchDailySteps}.</p>
  *
- * <p><b>Wonach sich die Suite richtet:</b> nach der Health-App. Deren Anzeige und diese API
- * stimmen seit dem 03.09.2026 überein. Die Uhr weicht weiterhin ab — und weil App und Uhr
- * selbst auseinanderliegen, ist "mit beidem synchron" gar nicht erreichbar. Die App zu treffen
- * ist das Beste, was von hier aus geht.</p>
+ * <p>Messwerte und Links zu Googles Antworten: {@code docs/Health-Migrations-Log.md},
+ * Abschnitt 14.</p>
  *
  * <h3>Methodenwahl</h3>
  *

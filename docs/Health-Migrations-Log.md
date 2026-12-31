@@ -260,8 +260,7 @@ separate Audit-Tabelle (kein Mehrzeilen-Verlauf nötig, same key, same row). Das
 - Keine API-Methode erreicht die App-/Uhr-Zahl. Nicht erneut testen. → Anmerkung Perminides: Das
 ist falsch. Wir müssen das sogar testen. Vielleicht wurde an den anderen API-Punkten mittlerweile
 etwas geändert und neuerdings gibt es doch einen Weg an die echten Zahlen zu kommen!
-  → **Beantwortet in Abschnitt 13:** einen solchen Weg gibt es laut Google derzeit nicht, die API
-  trifft seit dem 03.09. aber die App.
+  → **Beantwortet in Abschnitt 13 und 14:** einen solchen Weg gibt es laut Google derzeit nicht.
 - ~~Die ~1 % sind **nicht** die Nicht-getragen-Kürzung.~~ **Falsch, siehe Abschnitt 13.**
 - Health Connect liegt **über** der Uhr — nicht die Antwort.
 - Refresh-Token in Production-unverifiziert **dauerhaft** (Eigengebrauch <100 Nutzer).
@@ -294,10 +293,51 @@ Im Einzelnen:
   einer Lösung (Query-Parameter oder eigene Datenoption) mit dem erklärten Ziel, 1:1-Parität zur
   App-Oberfläche zu erreichen. Kein Termin genannt.
 
-**Was sich seit dem 03.09. geändert hat:** Die API trifft die Anzeige der **Health-App** exakt.
+**Was sich seit dem 03.09. geändert hat** (**WIDERLEGT, siehe Abschnitt 14**)**:** Die API trifft die Anzeige der **Health-App** exakt.
 Die **Uhr** weicht weiterhin ab. Welche der beiden Seiten sich bewegt hat, ist von außen nicht
 feststellbar.
 
-**Damit ist Abschnitt 11, Schritt 1 entschieden:** beides gleichzeitig zu treffen ist unmöglich,
+**Damit ist Abschnitt 11, Schritt 1 entschieden** (**überholt, siehe Abschnitt 14**)**:** beides gleichzeitig zu treffen ist unmöglich,
 weil App und Uhr selbst auseinanderliegen. Die Suite richtet sich nach der **Health-App**, weil
 das der Wert ist, den die API liefert — und einen anderen gibt es nicht.
+
+---
+
+## 14. Nachtrag 31.12.2026 — Die Lücke war nie zu, und Google hat noch keine Lösung
+
+**Anlass:** Issue 11. Die Suite zeigt andere Schritte als die Health-App.
+
+**Gemessen** (alle Werte in `Health vs Fitibit.xlsx`):
+
+- **Die API liegt weiter unter der App.** Verglichen sind 19 Tage, 03. bis 13.09. und 20. bis
+  27.09. An 17 davon zeigt die App mehr, bis zu 2,4 %. Gleich sind nur der 03. und der 07.09. Die
+  Aussage aus Abschnitt 13, die API treffe die App seit dem 03.09., ist damit widerlegt.
+  Einschränkung: Die App-Werte sind am 31.12. abgelesen. Ob die App alte Tage nachträglich neu
+  berechnet, ist nicht bekannt.
+- **App und alte Fitbit-API zeigen dieselbe Zahl** (03. bis 13.09., Ausnahme 12.09.).
+- **Zu früh abgeholt ist nicht die Ursache.** Für 24 von 25 Tagen (03. bis 27.09.) liefert
+  `dailyRollUp` am 31.12. exakt den Importwert. Ausnahme ist der 12.09. mit 10 Schritten mehr; um
+  dieselben 10 liegt dort die App über dem Fitbit-Log.
+- **`list` liefert jetzt weniger als `reconcile` und `dailyRollUp`**, an allen 25 Tagen, um 0,8 bis
+  17 %. An sauberen Tagen im Juni und Juli waren alle drei gleich. Ursache unbekannt. Für die
+  Schritte der Suite ohne Folgen, sie nutzt `dailyRollUp`.
+
+**Was Google sagt:**
+
+- 11.08.2026: Fitbit-API und Health-App enthalten off-wrist-Schritte, die Health-API nicht. An einer
+  Lösung wird gearbeitet. [Thread 450893169](https://support.google.com/googlehealth/thread/450893169)
+- 25. und 26.08.2026: Ausführliche Erklärung. Geplant ist etwa ein Query-Parameter oder eine eigene
+  Datenoption, Ziel ist 1:1-Parität zur App. [Thread 451666573](https://support.google.com/googlehealth/thread/451666573)
+- 17.10.2026: Kein Zeitrahmen, die Lösung hängt an mehreren Backend-Teams.
+  [Thread 468336291](https://support.google.com/googlehealth/thread/468336291)
+- 04.11.2026: Ein Google-Mitarbeiter bestätigt das Problem. Es werde noch dauern; die Daten seien
+  seines Wissens vorhanden, die API gebe sie nur nicht heraus. Die Frage nach einem Termin vom
+  14.12. ist unbeantwortet. [Thread 476210586](https://support.google.com/googlehealth/thread/476210586)
+- Die [Release Notes](https://developers.google.com/health/release-notes) enthalten bis zum letzten
+  Eintrag vom 16.12.2026 nichts dazu.
+
+**Folge:** In der Suite nicht behebbar. Bis Google liefert, lässt sich die App-Zahl im Review-Dialog
+von Hand eintragen. Bereits importierte Tage werden auch nach einer Korrektur nicht neu abgeholt.
+
+**Woran man die Lösung erkennt:** an einem Eintrag in den Release Notes oder daran, dass Importwert
+und App-Zahl über mehrere Tage gleich sind. Ein einzelner gleicher Tag beweist nichts.
