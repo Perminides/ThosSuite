@@ -9,6 +9,7 @@ import app.learn.model.LearnSessionInfo;
 import app.shared.AppClock;
 import app.shared.Config;
 import app.shared.Log;
+import app.shared.UiUtils;
 import app.shared.model.ScreenView;
 import app.shared.skin.Skin;
 import app.shared.skin.SkinService;
@@ -292,6 +293,8 @@ public class MainWindow {
     }
     
     private void initKeyBindings() {
+        UiUtils.blockTab(stage.getScene());
+
         // Filter, weil Pause keinem Bedienelement gehört: so kommt sie auch an, wenn ein Eingabefeld sie schluckt.
         stage.getScene().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.PAUSE)

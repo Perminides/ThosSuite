@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import app.shared.DialogOwner;
+import app.shared.UiUtils;
 import app.shared.skin.SkinService;
 import app.shared.model.DiaryAttachment;
 import app.shared.model.DiaryCardData;
@@ -147,6 +148,14 @@ public class DiaryEditor {
         ButtonType saveType = new ButtonType("Speichern", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().add(saveType);
         saveButton = (Button) dialog.getDialogPane().lookupButton(saveType);
+        UiUtils.allowTab(saveButton);
+        saveButton.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() == KeyCode.TAB) {
+                e.consume();
+                if (e.isShiftDown())
+                    textArea.requestFocus();
+            }
+        });
 
         if (withDelete) {
             ButtonType deleteType = new ButtonType("Löschen", ButtonBar.ButtonData.LEFT);
@@ -180,12 +189,15 @@ public class DiaryEditor {
         textArea.setWrapText(true);
         VBox.setVgrow(textArea, Priority.ALWAYS);
 
+        // Tab läuft Tags → Text → Speichern, Umschalt+Tab zurück.
+        tagInput.getTagInput().setOnTab(textArea::requestFocus);
+        UiUtils.allowTab(textArea);
         textArea.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
             if (e.getCode() == KeyCode.TAB) {
                 e.consume();
                 if (e.isShiftDown())
                     tagInput.requestFocus();
-                else if (saveButton != null)
+                else
                     saveButton.requestFocus();
             }
         });

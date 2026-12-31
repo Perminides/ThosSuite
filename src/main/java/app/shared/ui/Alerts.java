@@ -83,6 +83,7 @@ public class Alerts {
 		SuiteHeaderBar headerBar = new SuiteHeaderBar(title);
 		// setHeaderBar, nicht setHeader: das ist die Fenster-Titelleiste, nicht der Inhalts-Kopf.
 		alert.getDialogPane().setHeaderBar(headerBar);
+		UiUtils.blockTab(alert.getDialogPane().getScene());
 
 		alert.getDialogPane().setContent(buildContent(message, options.image(), options.isCentered(), style));
 		alert.setGraphic(null);

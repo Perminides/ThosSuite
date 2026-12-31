@@ -1,5 +1,6 @@
 package app.shared.ui.components;
 
+import app.shared.UiUtils;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TextField;
@@ -28,6 +29,7 @@ import javafx.util.converter.DefaultStringConverter;
  * gelegt. Filter laufen vor der Skin-/Behavior-Tastenbehandlung, also vor der
  * Traversierung. Bei Tab (mit oder ohne Shift) wird über den Converter
  * committet und das Event konsumiert, sodass keine Traversierung stattfindet.
+ * Von der suite-weiten Tab-Sperre ist der Editor dafür ausgenommen.
  *
  * <h3>Verhalten bei nicht-parsebarer Eingabe</h3>
  * Identisch zu Enter: Die Konvertierung läuft über denselben Converter. Wirft
@@ -64,6 +66,7 @@ public class SuiteTabCommitTextFieldTableCell<S, T> extends TextFieldTableCell<S
 
         // Nach erfolgreichem startEdit ist das gerenderte Graphic der Editor.
         if (getGraphic() instanceof TextField editor && editor != wiredEditor) {
+            UiUtils.allowTab(editor);
             editor.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
                 if (event.getCode() == KeyCode.TAB) {
                     commitEdit(getConverter().fromString(editor.getText()));

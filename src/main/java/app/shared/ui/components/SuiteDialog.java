@@ -1,6 +1,7 @@
 package app.shared.ui.components;
 
 import app.shared.DialogOwner;
+import app.shared.UiUtils;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.layout.HeaderBar;
@@ -37,6 +38,7 @@ public class SuiteDialog<R> extends Dialog<R> {
 		DialogPane pane = getDialogPane();
 		// setHeaderBar, nicht setHeader: das ist die Fenster-Titelleiste, nicht der Inhalts-Kopf.
 		pane.setHeaderBar(headerBar);
+		UiUtils.blockTab(pane.getScene());
 
 		// Minimize- und Close-Button sollen die volle Höhe der Titelleiste nutzen.
 		// Einigermaßen heikel, weil aus der Dialog-Doku: "this essentially means that the

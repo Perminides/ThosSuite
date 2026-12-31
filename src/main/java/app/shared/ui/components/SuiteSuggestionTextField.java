@@ -5,10 +5,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 
+import app.shared.UiUtils;
 import javafx.css.PseudoClass;
 import javafx.geometry.Bounds;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.VBox;
 import javafx.stage.Popup;
@@ -62,6 +64,9 @@ public class SuiteSuggestionTextField extends SuiteTextField {
     /** Wird aufgerufen, wenn ein Vorschlag ausgewählt wird (Enter, Tab, Klick). */
     private Consumer<String> onSelected;
 
+    /** Wird bei Tab ohne offene Liste aufgerufen; {@code null} heißt, Tab tut dann nichts. */
+    private Runnable onTab;
+
     private String typedBeforeSelection = "";
 
     private boolean suggestionsAbove = false;
@@ -97,6 +102,11 @@ public class SuiteSuggestionTextField extends SuiteTextField {
 
     public void setOnSelected(Consumer<String> onSelected) {
         this.onSelected = onSelected;
+    }
+
+    /** Was Tab tut, wenn keine Liste offen ist — ohne Angabe nichts. Umschalt+Tab löst es nicht aus. */
+    public void setOnTab(Runnable onTab) {
+        this.onTab = onTab;
     }
 
     /** Was vor der letzten Auswahl im Feld stand — im Callback steht dort schon der Vorschlag. */
@@ -148,9 +158,16 @@ public class SuiteSuggestionTextField extends SuiteTextField {
     // -------------------------------------------------------------------------
 
     private void setupListeners() {
+        UiUtils.allowTab(this);
         addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-            if (!suggestionPopup.isShowing() || currentMatches.isEmpty())
+            if (!suggestionPopup.isShowing() || currentMatches.isEmpty()) {
+                if (e.getCode() == KeyCode.TAB) {
+                    e.consume();
+                    if (onTab != null && !e.isShiftDown())
+                        onTab.run();
+                }
                 return;
+            }
             switch (e.getCode()) {
                 case ENTER, TAB -> {
                     e.consume();

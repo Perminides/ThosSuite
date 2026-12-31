@@ -1,6 +1,6 @@
 # ThosSuite — Feature-Details
 
-**Stand:** 10.10.2026 · Quizfragen aufgenommen
+**Stand:** 31.12.2026 · Schrittdifferenz zwischen API und Health-App
 
 **Charakter:** Das *Nachschlagewerk* — pro Feature (der Lern-Kern als größtes eingeschlossen),
 wie es konkret gebaut ist. Deskriptiv wie das Architektur-Dokument, aber feature-tief statt
@@ -208,12 +208,12 @@ Streak erfüllter Wochen. Eine Woche gilt als **erfüllt**, wenn ihre Punkte das
 gültige Wochenziel (`activity_goal_history`) erreichen — darauf beruhen Streak und
 Diagramm-Färbung.
 
-> **Die Schrittzahl ist nicht die Zahl auf der Uhr.** Die API filtert "off-wrist" erkannte
-> Schritte weg, die Consumer-Oberflächen zählen sie mit; die Differenz schwankt täglich. Alle
-> Lesemethoden liefern dieselbe gefilterte Zahl, ein Schalter dagegen existiert nicht. Die Suite
-> richtet sich deshalb nach der Health-App, mit der die API seit dem 03.09.2026 übereinstimmt.
-> Die vollständige Begründung steht im Javadoc von `activity.ApiClient` — dort, wo sie beim
-> Lesen des Codes gebraucht wird.
+> **Die Schrittzahl ist nicht die Zahl aus der Health-App.** Die API filtert "off-wrist" erkannte
+> Schritte weg, die App zählt sie mit. Die API liegt deshalb meist 0 bis 2,5 % unter der App, und
+> die Differenz schwankt täglich. Ein Schalter dagegen existiert nicht. Google kennt das Problem
+> und arbeitet an einer Lösung, nennt aber keinen Termin (Stand 31.12.2026). In der Suite ist das
+> nicht behebbar; wer die App-Zahl will, trägt sie im Review-Dialog ein. Messwerte und Links zu
+> Googles Antworten stehen im `Health-Migrations-Log.md`, Abschnitt 14.
 
 **Datenabruf (`ActivityDataFetcher` / `ApiClient`):** holen die Daten in `runPreTasks()` —
 blockierend auf dem FX-Thread, während der Splash sichtbar ist (externer API-Call, siehe

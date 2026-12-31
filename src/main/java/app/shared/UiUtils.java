@@ -2,6 +2,8 @@ package app.shared;
 
 import java.io.File;
 
+import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.scene.image.PixelReader;
@@ -17,6 +19,28 @@ import javafx.scene.paint.Color;
  * Manipulationen an Bild<b>dateien</b> findest Du in ImageUtils.</p>
  */
 public class UiUtils {
+
+    private static final String USES_TAB = "usesTab";
+
+    /**
+     * Sperrt Tab für alles in der Scene: kein Fokuswechsel, kein Tabzeichen. Ausgenommen sind nur
+     * Nodes, die sich über {@link #allowTab(Node)} angemeldet haben.
+     */
+    public static void blockTab(Scene scene) {
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.TAB && !usesTab(event.getTarget()))
+                event.consume();
+        });
+    }
+
+    /** Nimmt den Node von der Sperre aus. Er muss jedes Tab selbst konsumieren, sonst wandert der Fokus. */
+    public static void allowTab(Node node) {
+        node.getProperties().put(USES_TAB, true);
+    }
+
+    private static boolean usesTab(Object target) {
+        return target instanceof Node node && node.getProperties().containsKey(USES_TAB);
+    }
 
     /**
      * Konvertiert eine JavaFX-{@link Color} in einen CSS-kompatiblen Hex-String.
